@@ -43,6 +43,7 @@ The block below is generated (`python tools/docs/gen_internals_index.py`); do no
 
 ### [Assets, models, archives and the toc](assets-and-archives.md)
 - [Assets and models](assets-and-archives.md#assets-and-models)
+- [Trees, bushes and leaf materials (2026-12-08; `[verified]` in game with the Winter Trees mod)](assets-and-archives.md#trees-bushes-and-leaf-materials-2026-12-08-verified-in-game-with-the-winter-trees-mod)
 - [Archives, the toc object and texture streaming (2026-11-15; `[RE]`, not run)](assets-and-archives.md#archives-the-toc-object-and-texture-streaming-2026-11-15-re-not-run)
 
 ### [Manhattan Skies: recon](atmosphere-and-menu-recon-log.md)

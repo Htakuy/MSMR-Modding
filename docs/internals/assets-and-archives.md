@@ -32,6 +32,15 @@ are binary JSON-like with a `Type`. `tools/ALERT` (a clone of Tkachov's ALERT, n
 `tools/toctool` searches the table of contents, and `tools/assets/extract.py` pulls assets out.
 Don't commit extracted bytes.
 
+## Trees, bushes and leaf materials (2026-12-08; `[verified]` in game with the Winter Trees mod)
+
+- **Bushes and trees share materials and textures** (`materials/cg_ti_tree_branches_01/*`, `materials/cg_tree_leaves_g_02*`), so a texture edit changes both. Separate them by
+  editing the **models'** material table. Clearing the textures exposed the opaque core of `cg_bush_stock_6m_8m_n` / `_9m_n` (`..._01_base_opaque.material`) as a solid low-poly block.
+- The game ships bare counterparts: `cg_ti_tree_branches_01_dead.material` (twigs only, same UV layout) and `materials/cp_materials/misc/cp_fulltransparent_01.material` (invisible).
+- **Model material table** (section `0x3250BB80`): n x (u64 path offset, u64 name offset), then n x (u64 CRC64 of the path, u32 name hash, u32 flags). The model asset is a
+  36-byte header (magic, main size, GPU size) + DAT1; a longer path can be inserted before the first section (move the section offsets, grow the main size). The loader accepts it.
+- The list of tree models and the swaps are in `tools/assets/winter_trees.py`.
+
 ## Archives, the toc object and texture streaming (2026-11-15; `[RE]`, not run)
 
 - **File system**: `fs = q[exe+74a6a00]` (`FileSystem::ArchiveFileSystem`, vtable `exe+3cf9920`). `fs+0x10` = toc DAT1 buffer, **`fs+0x18` = the toc object** (section pointers set by
