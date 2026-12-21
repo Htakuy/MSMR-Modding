@@ -329,3 +329,157 @@ How it works: the game's `proj_HoloDecoy_Deployed` actor is spawned at Spider-Ma
 - **Death, restart, quit (2026-11-22):** with slow motion on, the toggle stayed on across a death, a mission restart or a quit to the menu, and the main loop kept writing the time scale into the next hero, so the load ran at the slowed rate. The main loop now clears the toggle (and the entry slow-motion) and removes the decoy on `PlayerDeathEvent` (`123b6f37`), `HeroStartScriptedDeathEvent` (`c61d6131`), `HeroBeginRespawnEvent` (`655e56da`), `HeroRequestRespawnEvent` (`0b3b8b30`), `CheckpointLoadedEvent` (`414ad37a`), `LevelLoadedEvent` (`fbe1b646`), and when `hero::Read` fails three polls (300 ms) in a row. Not yet confirmed in game.
 - **Not working / dropped:** fullscreen flash (never showed; replaced with a ~0.35 s slow-motion beat), attack cancels the decoy (dropped: time-based only), "enemies ignore me".
 - **Untested lever:** `BonusAggro` component (script node `ModifyBotAggroAction`) to raise the decoy's pull.
+
+## 8. Swing points and zip targets (recon 2026-12-19)
+
+### 8.1 Zip targets: perches outside aim mode, any surface inside it
+
+- **Outside aim mode** the zip-to-point marker (`POIWebZip`, [hud-assets.md](hud-assets.md)) only lands on authored perch points (building edges, ledge paths), chosen by the
+  `ZipToPerch*` system: `ZipToPerchSetupConfig` holds three aim profiles (`PriorityAimData`, `PrecisionAimData`, `AimModeAimData`), each a `ZipToPerchTargetingAimData`
+  (`RangeInner/Outer/Break`, `HorzAngle*`, `AngleUp*`, `AngleDown*`, `TargetBreakTime`, `ReferenceFOV`, `FOVSideScaleFactor`, `FOVDownScaleFactor`); scoring is
+  `ZipToPerchScoringPriority*`. **[RE]** (field lists from `recon/ddl_types_4.0630.txt`)
+- **In aim mode** the player can pick a point on any wall, surface or ground plane, and the game offers `ZipToWall`, `ZipToSurface` and `ZipToGround` targets there.
+  These targets appear only in aim mode. **[verified]** (maintainer, in game, 2026-12-19). Related names: `kZipToWall`, `kZipToSurface` (ability 35), `ZipToGroundTarget{Config,Prius}`,
+  `HeroZipToWallTargetSelection`, `HeroWebZipTargetSelection`, `HeroStateZipToPointLaunch(Local)`. Where the aim-mode selection runs and what gates it to aim mode: unknown.
+
+### 8.1b The aim-mode surface zip, read from the exe (2026-12-19) **[RE]**, nothing run
+
+- **The target** lives in the `HeroTraversalTargeting` component (vtable `exe+38b4fb8`, type `exe+6dd8220`; get it like other hero components,
+  `exe+16799a0(hero+0x80, &type)`). Getter `exe+99a970(tt, outCount*)`: count at `tt+0x12aac`, record at `tt+0x12864` (null when the count is 0). In the record:
+  position `+0xb4`, normal `+0xcc` (its Y at `+0xd0` picks wall vs ground), flags `+0x115`, `+0x116`.
+- **Who fills it**: the "WallTest" result pass `exe+99f550` (debug labels Aim, Path, Clear, Left, Right, Top, Bottom, "Ground", "Crawl"), called from the
+  component's update-first `exe+9a2150` (which issues `IssueWallCollisionUpdateFirst`). It clears the count, then accepts the Aim ray hit if the path is
+  clear and the side probes pass. The aim direction is a recent directional input (`exe+98f8f0`: under 1 s old, vector at `+0x9a8` of that component) or else the camera.
+  In what was read, this runs every update and does not check aim mode.
+  **[verified]** (live read at 10 Hz, 2026-12-19, rooftop facing a building): the target is filled **without aiming**, on walls (normal sideways) and on
+  roofs (normal up), and holds for seconds while the camera pans. **Aiming changes nothing**: same targets, same gaps. Targets drop out at **about 38-40 m** (probably
+  `HeroRangedTargetUserConfig.ZipToWall.MaxRange`, not read). The record's position keeps the last ray hit even when the count is 0, so the count is what to trust.
+  `[HeroAimManager+0x68]` reads 1 while aiming and 0 otherwise **[verified]**. Components found by vtable on the hero's component list.
+- **Taking the zip**: `HeroTransitionManager` slot 90, `exe+97e8a0`. It needs the target, then, unless bit 0 of its second argument is set,
+  **aiming** and a press: `exe+8fce80(HeroAimManager)` returns 3 when `[HeroAimManager+0x68] != 0` (HeroAimManager type `exe+6dd5a40`), and the action lookup
+  `exe+169a690` / `exe+1698d10` with `ref+0x14 = 0x12`, which is probably `HeroControl` index 18, `kWebZipToObject2` (a small index in place of a name hash, read but not proven).
+  It requests `HeroStateZipToWall` (`exe+6dfc280`) through the state machine's vtable `+0x50`, falling back to `HeroStateZipToGround` (`exe+6dfba80`).
+- `GatherZipToGroundTarget` (`exe+999470`) is not this. It picks among authored `ZipToGroundTarget` actors (from `AddPOIAction.AddZipToGround`), within a range.
+- Point launch is `HeroTransitionManager` slot 88, `exe+97db80` (`HeroPerchTargeting`, `LedgePath`, `CustomPointLaunch`, then `HeroStateZipToPointLaunch`).
+- **Two different markers** (maintainer, 2026-12-19): in aim mode the wall target shows on the **aim reticle** (`Reticle.gfx`, `GUI::PlayerHudWeapon`), not on the
+  zip-to-point marker. Two other readers of the wall target (`exe+e508a0`, `exe+e51370`) belong to the photo-gadget camera overlay.
+
+### 8.1c The zip-to-point marker and the zip it starts (2026-12-19) **[RE]**, nothing run
+
+- **Prompt slots.** `HeroAimManager`'s update `exe+903540` (11.5 KB, called from `exe+902790`) fills 18 prompt requests, rows of 0x30 bytes from `+0xba84`:
+  `+0x00` actor handle, `+0x04` -1, `+0x08` world position, `+0x14` priority, `+0x18` score, `+0x1c` POI subtype, `+0x20` prompt id, `+0x2c` flags (bit 0 = requested).
+  At the end it calls `exe+900ec0(aim, slot)` for each requested slot with a non-zero position, which asks the HUD's POI element (`PlayerHUD+0x1a8`, from `exe+75e680`)
+  for an interact POI. Slots 4, 5 and 14 with subtype 6 use a world-position POI (`exe+78e740`); others attach to the actor with an offset (`exe+78ba30`).
+  The actor handle must resolve (`exe+15a0560`) or nothing is drawn. Unrequested slots are cleared through `exe+78ce10`. The active POIs are rows of 0x18 from `+0xbde4`.
+- **Slot 4 is the zip-to-point marker** (subtype 6 = the movie's web-zip ring, `[I]`). Two sources write it, the higher priority winning:
+  1. The **authored zip-to-ground target**, `exe+99b0b0(traversalTargeting, outHandle, outTransform, outPos) -> bool`, which reads `HeroTraversalTargeting+0x12b70` (handle),
+     `+0x12b74` (transform, 0x40 bytes), `+0x12bb4` (position), all filled by `GatherZipToGroundTarget` (`exe+999470`) every update. Priority 4, prompt id 0x26. It only runs while
+     a local flag is set (`[rsp+0x62]`, set from a context id compare at `exe+9037c2`, not the aim state).
+  2. The **point-launch perch target**, `exe+99ab00` (after `exe+99aa40`, `exe+99b1a0`, `exe+99b1c0` and `HeroPerchTargeting` scoring): priority 4 or 6, prompt id 0x1e or 0x29.
+  **The wall target is not a source**, which is why the marker never lands on a plain wall.
+- **The zip that the marker starts.** `HeroTransitionManager` slot 94, `exe+97f1a0`: needs the `99b0b0` target, slot 4 shown (`exe+8ffba0(aim, 4)`), slot 4's handle equal to the
+  target's (`exe+8ff540`), and the press `exe+98fd40`, which reads `kWebZipToObject1` (`ffaf3f23`). It then consumes the buffered presses (`0x12`, `kJump`) and requests
+  `HeroStateZipToGround` (`exe+6dfba80`). So "marker plus a press, then zip to that point" exists end to end for zip-to-ground targets, keyed on one record.
+- **Feeding the wall target into that record** (a hook after `GatherZipToGroundTarget` copies the wall target in when the game found no authored target), live 2026-12-19:
+  the native zip-to-point marker **appears on plain walls and roofs** [verified], and it alternates with point-launch perch markers. Perch to perch and wall to wall move
+  smoothly; perch to wall makes the marker jump and ghost [verified], which fits `exe+900ec0` removing and re-adding the POI when the slot's handle or subtype changes [I].
+  In the next launch (0.0.3) the same pans were smooth [verified], with no code change to the marker, so the jump was a one-off. Slot 4 sampled at 10 Hz during those
+  pans only ever held the injected request or nothing: the perch marker was never seen in slot 4, so point launch may draw its marker through another slot [?].
+  With Spider-Man's own handle in the record, L2+R2 started `HeroStateZipToGround`, which **follows the record's actor**: Spider-Man circled himself [verified].
+  So L2+R2 is the press that `exe+98fd40` reads (`kWebZipToObject1/2`) [verified], and the record's actor must not be the hero for a zip.
+- **The working route** [verified 2026-12-19]: keep the injected record for the marker, and hook slot 94 so that, when the record is the injected one, it runs the game's
+  press check `exe+98fd40` and on a press calls the zip-to-wall transition (slot 90, `exe+97e8a0`) with bit 0 set (skips its aim and press checks). Spider-Man zips cleanly to the
+  marked wall point, outside aim mode. Slot 90 must not be a no-op: slot 94 sets `[manager+0x8e0] = [exe+7a7fbf8]`, which the aim update compares before it shows the
+  zip-to-ground marker, so a replacement has to set it too.
+- `Hero::AimContext*` (`exe+38b1c90..38b1da8`) are camera aim contexts (matching `HeroAimModeConfig.AimContext_*`), not targeting.
+
+### 8.2 The swing point hunter (facts from Web Swing Controls v0.4.4, GPL-3.0, by saltyb)
+
+Read from that mod's public source; the author reports them verified on 4.0630. Not run by this project. **[RE]**
+
+- `SwingPointHunter`: vtable `exe+38ac210`, update `exe+86c4a0(hunter, dt)`, aggregate `exe+874f60(hunter)` (run it when `+0xf020` pending is set),
+  submit `exe+871f60(hunter, inputOrigin, outPivot, outVisibleEndpoint) -> bool`. `SwingPointParameters` (broad/narrow search radius, ideal line lengths and angles) tune the search.
+- Hunter fields: actor right row `+0xe880`, origin `+0xe8b0`, selected record `+0xe9bc` (0x60 bytes), selected valid `+0xea18` (byte), candidate bank `+0xea1c`
+  (16 records of 0x60), count `+0xf01c`, pending `+0xf020`. Record: pivot `+0x24`, alternate hand point `+0x3c`, score `+0x58`, valid `+0x5c`, uses alternate hand point `+0x5d`, rejected `+0x5e`.
+- Choosing a swing point: copy a candidate into the selected record and set selected valid before the original submit runs; the game swings to it. The hand is
+  derived natively from the side of the actor-right row the pivot is on (`exe+ab2f38`..`exe+ab9640`); hand mirror flag byte `exe+6df2615`.
+- Swing transition: `RequestTransition exe+20df4a0`, `ExecuteTransition exe+20dcf10`, transition type `0x01378fef`, payload 0x70 bytes with two points at `+0x24` and `+0x30`.
+- **An injected candidate swings** [verified 2026-12-19]: replacing the bank in a `SwingPointSubmit` hook with one candidate (a real candidate's 0x60 bytes as the
+  template, pivot and hand point moved to a wall point 9-12 m to the side, score 1000, count 1) gives a normal swing to that point, also with another mod's Submit hook
+  underneath. The wall target's range (about 40 m) makes these short swings.
+- **The unused per-button maps do not answer as added** [verified 2026-12-19]: `PrototypeL1/R1/L2/R2BindingsConfig` added to the hero's controller with `exe+1695a10`
+  (and enabled with `exe+169a720`) left `kPrototypeL1/R1/L2/R2` at 0 while the buttons were held. The game's own setup (`exe+1e7ad10`) also calls `exe+1699cb0(ctrl,
+  q[exe+7c15948], 10, 1, "PrototypeInput")` after adding; whether that is the missing step is not known [?].
+
+## 9. How the hero is moved: swing and air motion, and the physics world's gravity (recon 2026-12-20) **[RE]**
+
+Static reading of the exe; the hook points below were then used by a local physics mod (swing and air replaced by a simulation), which ran in
+game on 2026-12-20 **[V: the hooks fire, the swing output is a displacement]**; everything else is **[RE]**.
+
+- **State motion callbacks.** Each hero state type has a static descriptor: motion callback at +0, factory at +0xd0. The callback is a batch
+  function over that state's instances. Swing `HeroStateSwingLocal` (factory `exe+abf4f0`): `exe+abac80` -> `exe+ac30e0(state, dt)`.
+  `HeroStateSwingJumpLocal` `exe+afca50`, `HeroStateFallLocal` `exe+a70ff0`, `HeroStateAirFireLocal` `exe+a14bf0`: all call the jump-family
+  step `exe+a8d5b0`, which calls vtable slots 36, 37 (`exe+a88ec0`, the shared air motion) and 41.
+- **The swing step** `exe+ac30e0`: pivot (`exe+ab4a50` -> state +0x438), `exe+abcf40` (copies the hero transform to state +0x398..+0x3d4, so
+  +0x3c8 is the position; points +0x378..+0x390 at the blended setup blocks in `HeroTraversalTracker`), then the integrator `exe+abdb30(state,
+  out, dt)`: 4 substeps, velocity at state +0x4b8 (written at `abef07`), and **out = predicted position - state +0x3c8** (`abeff1`): a
+  displacement for this frame. While state +0x50c < 1 (swing intro, rises at 2/s) out's x/z are blended with the animation's velocity * dt.
+  Then animation parameters: `cb86ef8f` = out, `b37847ee` facing, `44d96bd9` = +0x4b8, `25f068d0` = +0x4d0 (unit velocity), submitted
+  by `exe+20e0880`. Steps inside the integrator: `abb420`, `abc5d0`, `ac04f0` (the rope: removes the velocity along the line to the pivot,
+  then rescales to the old speed, so a taut rope never takes speed), `abc8c0`, `abb8e0`, `abf580`, `abf850` (predicted position).
+- **The swing's start speed**: enter `exe+ab97e0` -> `exe+ac00e0` takes the motion component's velocity (component `7c40bf0`, vtable +0x80)
+  and reshapes it; the swing request can override it (request +0x5c, flag 2). The request's +0x54 is copied to state +0x450 (time before the
+  release logic may end the swing). The game's first swing point sits 1-8 m off the chosen point; the second point is the chosen point.
+- **What ends a swing** (update `exe+aba1f0`, through `HeroTransitionManager` at state +0x108): an obstacle check above 8 m/s, a run-out onto
+  the ground above 5 m/s horizontal (`exe+b8fcf0` then vtable +0x488), the release logic after state +0x450 (`exe+ac1680`/`ac0ff0`, vtable
+  +0x290), and generic transitions. Nothing ends a swing for being slow.
+- **Air motion** (`exe+a88ec0`): vtable slot 52 builds the displacement (rbp-0x30), slot 53 derives the velocity from it; parameters
+  `cb86ef8f` (displacement), `b37847ee` (velocity), `71e819a6`, `5bf7469f` (+0x1e0), `7a248ff0`. Slot 52 is `exe+a8b520(state, out, in,
+  float, ptr, float, float, dt)` for the jump family; the fall state's `exe+a70510` calls it and then removes the part into a surface; the zip
+  jump's own slot 52 `exe+b0d5c0` flies a launch velocity it stores at +0x30c..+0x314 toward a height at +0x304. The wall-run jump's step is
+  `exe+b66920(state, out, dt)`. The hero's position from any state: `[[state+8]] + 0x30`.
+- **The web zip** has no displacement step: its callback `exe+b0b350` -> `exe+b0c130` only casts obstacle rays 30 m ahead (`exe+1826600` on
+  the physics system); the zip moves by animation [I].
+- **Tuning that the speed and swing mods change** (HeroSwingConfig asset `B62E10A56DBB587C`, HeroTraversalConfig `856E675CC9820F58`):
+  `MomentumConfig.MomentumStages[].TerminalVelocityHorzFloor` (24/28 m/s: a horizontal speed floor), `TruePivotFactorStart/Trough/Final`,
+  `ReleaseParams*.Params{Fall,Low,Middle,High}.{JumpBoost, VertFloorBase, VertFloorJump, TimeToPeak*}`, `ReleaseGravityData`,
+  `JumpRedirectZones[].ExitBias`, `JumpBankZones`, `MotionParams*.TurnParams`, `MotionParams*.SpeedParams.TerminalVelocity*`.
+  Stock gravities: the standard swing setup's `GravityFallInit` -24 (indoor -40), `StandardFallGravity` 18, `StandardFallTerminalVelocityMax`
+  42. `FallDamage` is all 0: no fall damage at any height.
+- **The physics world's gravity** (Havok, for everything it simulates): the physics system `[exe+609a570]` holds the hknp world at +0x18,
+  the default gravity vector at +0x68 and the current one at +0x74. `exe+1822740(system, &vec3)` sets it (stores +0x74, then Havok's
+  setGravity `exe+2e56270(world, &vec4)`); `exe+18226e0(system)` restores +0x68. The script action `PhysicsSetGameGravityAction` (runtime
+  vtable `exe+4f77358`, message handler `exe+2038020`: enable `cdd88655`, disable `512c18ff`) uses them. The stock value is **[?]** (logged
+  by the local mod on its next run). Whether bots and the hero use it is **[?]** (both have their own gravity fields).
+
+## 10. Weblines: what the line is, and where the swing's pivot comes from (recon 2026-12-20) **[RE]**, nothing run
+
+The game has no web collision. A webline goes straight from the hand to its end point and passes through anything between them.
+- **The drawn line is cosmetic.** `HeroRopeConfig` (DDL, size 0x178) holds only looks: `MaxRopePoints` (i16 +0x28), sine waves (+0x38, +0x58),
+  `MacroShapeData`, `ExtensionData`, `PostTautWobble`, `ReleaseData`, `KnotData` and the end cone. It has no collision, bend or wrap field.
+  `HeroRopeManagerPrius` adds materials and attach locators (`RopeAttachInfo`: start, grip, grip 2 and end locator names per hand).
+- **Rope slots:** `HeroRopeManager` keeps 16 slots of 0x7c8 bytes from +0x50. The end point is at slot +0x67c (vec3). `exe+67d7c0(manager, handle, &pos)`
+  writes it and clears +0x6a0 and +0x6a8. The swing calls it only at the attach (`exe+ab94d7`, `exe+ab963b`), so the end stays where the web hit.
+- **Line shape:** `exe+679dc0(?, slot, float)` builds the line's shape each frame (called from `exe+679d4a`). It reads the config through r14, and the
+  number of points is `min(MaxRopePoints, 128)`. Where the points are stored is **[?]**.
+- **The swing's pivot** is `HeroStateSwing +0x150` (vec3), read by `exe+ab4a50`. Every frame, the local swing callback `exe+ac30e0` copies it into
+  `HeroStateSwingLocal +0x438` (`exe+ac31d8`) before the motion step `exe+abdb30`, which works from +0x438. On one branch (gated on byte `exe+6df2878`,
+  through `exe+b8fd00` / `exe+ab5dd0`) it writes a corrected pivot to +0x438 and +0x444 instead. The swing keeps no rope length (section 9),
+  so moving the pivot changes the swing's radius at once.
+
+### 10.1 Ray hits carry the surface normal (2026-12-20) **[RE]**, read by SpidyVR
+The game's physics query `exe+2e67010(world, query, collector)` (common/game/rays, after SpidyVR's `native_rays.cpp`, GPL-3.0) fills hit records of 0x90 bytes:
+the surface normal at +0x10 (vec3) and the share of the ray at +0x20. `rays::Normal` returns the nearest hit's normal. The zip-to-wall move
+(slot 90, `exe+97e8a0`) lands Spider-Man facing the wall target's normal (record +0xcc). A normal that points toward the camera instead of along the
+surface worked only when the wall was faced square on. At an angle, Spider-Man reached the wall and dropped (Aimed Webs, 2026-12-20) [verified symptom].
+
+Several scripts hook this query (Aimed Webs, Wall Slingshot, through common/game/rays). Two that hook it at the same moment can both copy the original
+prologue, and then the later jump wins: the other hook is never called. Aimed Webs 0.9.8 beside Wall Slingshot got no ray answers for a whole session,
+and loading it after the slingshots fixed that (2026-12-21) [verified]. Since then `rays` chains itself back in when its hook has never been called
+while questions wait (rays.cpp, `Heal`) [not run].
+The real normal fixed it (Aimed Webs 0.9.3, 2026-12-20) [verified].
+- **The zip-to-wall gate** (`exe+97e93f..97e968`) [RE]: the wall target record (`tt+0x12864`, from `exe+99a970`) passes as a floor when its normal y (+0xd0)
+  is above 0.85 (0.9 with argument bit 11). With byte +0x115 at 0 the floor limit is 0.71, and anything steeper is refused. Byte +0x116 non-zero makes a floor
+  also pass `exe+b82630(pos)`. A normal y below -0.8 picks the ceiling animations. So +0x115 reads as "a wall may be zipped to". On the game's own wall targets
+  (Aimed Webs 0.9.5 log, 2026-12-20) +0x115 was 1 on some walls (normal y 0) and 0 on others and on floors; +0x116 was mostly 1. Setting +0x115 = 1 on a
+  steep record let the zip start where it had been refused [verified, 2 zips]. No distance check comes before the state request.

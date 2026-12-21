@@ -31,6 +31,7 @@ Two kinds of documentation, kept apart:
 | Manhattan Skies | [ROADMAP](../ManhattanSkies/docs/ROADMAP.md), [SKY_LOOKS](../ManhattanSkies/docs/SKY_LOOKS.md), release notes in [releases/](../ManhattanSkies/docs/releases/) |
 | Echoes of Time | [README](../EchoesOfTime/README.md), release notes in [releases/](../EchoesOfTime/docs/releases/) |
 | Disable Webs | [README](../DisableWebs/README.md), release notes in [releases/](../DisableWebs/docs/releases/) |
+| Aimed Webs | [README](../AimedWebs/README.md), release notes in [releases/](../AimedWebs/docs/releases/) |
 
 ## Conventions in these docs
 

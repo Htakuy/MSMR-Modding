@@ -16,12 +16,13 @@ mods for [Overstrike](https://www.nexusmods.com/marvelsspidermanremastered/mods/
 | [**Disable Webs**](DisableWebs/README.md) | F7 turns off swinging, zipping, point launch, the web shooter and the web-assisted wall-run moves | 1.0.0 |
 | [**Fresh Perspectives**](FreshPerspectives/README.md) | A camera flight into the map, a cinematic idle camera and walls as the camera's floor | 1.0.0 |
 | [**Wall-Running Unlocked**](WallRunningUnlocked/README.md) | Wall running in every direction, a wall slide and a charged wall jump | 1.0.1 |
+| [**Aimed Webs**](AimedWebs/README.md) | Webs and web zips that go where you aim: a marker at the camera's aim point, up to 150 m, for webs and zips | 1.0.0 |
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `EndlessArena/`, `ManhattanSkies/`, `EchoesOfTime/`, `DisableWebs/`, `FreshPerspectives/`, `WallRunningUnlocked/` | One folder per mod, holding only what is specific to it: `src/`, `docs/` (design, bugs, release notes), `mod.json`, `build.cmd` |
+| `EndlessArena/`, `ManhattanSkies/`, `EchoesOfTime/`, `DisableWebs/`, `FreshPerspectives/`, `WallRunningUnlocked/`, `AimedWebs/` | One folder per mod, holding only what is specific to it: `src/`, `docs/` (design, bugs, release notes), `mod.json`, `build.cmd` |
 | [`common/`](common/README.md) | Code every mod compiles in: engine layer, `game/` (natives, spawning), `modmenu/` (the Settings tabs), `build/` (toolchain, packing) |
 | [`docs/internals/`](docs/internals/README.md) | **How the game works inside**: the reverse-engineering reference, organized by system (also on the Wiki) |
 | [`docs/`](docs/README.md) | Guides: [getting started](docs/GETTING_STARTED.md), [reverse-engineering method](docs/REVERSE_ENGINEERING.md), [releasing](docs/RELEASING.md), [roadmap](docs/ROADMAP.md), [maintaining the docs](docs/MAINTAINING_DOCS.md) |

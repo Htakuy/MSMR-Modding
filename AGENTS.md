@@ -17,6 +17,7 @@ behind them. Layout and the mods are in the root [README.md](README.md):
 - `EchoesOfTime/`, `DisableWebs/`: the time-based abilities (Hyper-Sense, Accelerated Decoy) and the web lock.
 - `FreshPerspectives/`: camera features (map flight, idle camera, surface camera). Start at [FreshPerspectives/README.md](FreshPerspectives/README.md).
 - `WallRunningUnlocked/`: free wall running, the wall slide and the charged wall jump. Start at [WallRunningUnlocked/README.md](WallRunningUnlocked/README.md).
+- `AimedWebs/`: a marker at the camera's aim point, and webs and zips to it. Start at [AimedWebs/README.md](AimedWebs/README.md).
 - `common/`: the code the mods share: the engine layer (`log`, `memory`, `scan`, `gamethread`, `watchpoint`), `game/` (natives, entity, spawn, psinput), `modmenu/` (each mod's tab in the Settings screen), `build/` (toolchain, packing).
 
 Each mod finds game functions by signature, hooks the game's per-frame function and acts on the game thread. The reverse-engineered knowledge

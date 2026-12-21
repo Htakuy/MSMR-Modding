@@ -4,6 +4,7 @@ DisableWebs/build/
 EchoesOfTime/build/
 FreshPerspectives/build/
 WallRunningUnlocked/build/
+AimedWebs/build/
 tools/toctool/vcpkg_installed/
 *.obj
 *.exp

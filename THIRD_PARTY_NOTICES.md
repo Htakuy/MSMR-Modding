@@ -118,6 +118,17 @@ this mod, and its Settings tab uses `common/modmenu` (see above). The MinHook no
 Wall-Running Unlocked (`WallRunningUnlocked/`) uses the same follow camera commit to hold the view as a downward wall run starts, and `common/modmenu`
 for its Settings tab. The MinHook notice covers `WallRunningUnlocked.dll` too.
 
+Aimed Webs (`AimedWebs/`) casts its rays through `common/game/rays`, which follows SpidyVR's `src/native_rays.cpp`: the physics query, the
+copied native query and the hit records, with their addresses for Spider-Man.exe 4.0630.0.0. The code is written for this repository. The MinHook notice
+covers `AimedWebs.dll` too.
+
+## saltyb's Web Swing Controls (layouts)
+
+Aimed Webs uses two structure layouts from **saltyb's Web Swing Controls** v0.4.4 (GPL-3.0): the swing point hunter's fields (origin, actor right, the
+candidate bank and the selected record; `ManualWebRuntime.cpp`) and the hero mover's airborne flag reached through the mover manager's handle
+(`MoverBinding.cpp`). The code in `AimedWebs/src` is written for this mod. Aimed Webs is made to run beside saltyb's Definitive Swinging; it contains
+nothing from it. Thank you for publishing your work.
+
 ## ButtersTM's Actor Relative Camera (idea)
 Fresh Perspectives' surface camera follows the idea of **ButtersTM's Actor Relative Camera** for Marvel's Spider-Man 2, whose file was looked at for an
 early lead on where the game keeps the camera's reference. No code from it is copied. Thank you for the idea.
