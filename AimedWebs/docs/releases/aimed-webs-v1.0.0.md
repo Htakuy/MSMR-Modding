@@ -31,6 +31,7 @@ Everything is set in MODS > AIMED WEBS. Made to run beside saltyb's Definitive S
 ### Not tested
 
 - The automatic recovery when another script's ray hook cuts Aimed Webs' out (loading Aimed Webs after Wall Slingshot is the tested workaround).
+- WALL ZIPS switched off, and the marker hiding when nothing can use it.
 - Keyboard and mouse.
 - Controllers other than the DualSense, including Xbox controllers, the Steam Deck and a controller under Steam Input.
 - Story sections played as characters other than Peter Parker.
