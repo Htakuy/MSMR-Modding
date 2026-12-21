@@ -64,6 +64,17 @@ been played, and chronologies of who found what when are working notes. Keep the
 Pages that are chronological by nature (`ui-recordings.md`, `atmosphere-and-menu-recon-log.md`) are legacy: when you touch one, move what you
 changed into the topic pages and shrink the log; do not add new "Part N" or "session N" sections.
 
+## Writing for players
+
+Text a player reads: a mod's README, its release and Nexus pages, and the menu titles and help in its source (those ship inside the package).
+
+- Name Spider-Man, the player or the decoy. Never "he", "him", "his" or "himself", including for enemies ("that enemy", "it").
+- Menu paths are **MODS > <MOD NAME>** (AGENTS.md rule 13), never Settings.
+- No button names in menu text (AGENTS.md rule 6).
+
+`python tools/docs/check_style.py <Mod>` checks the first two; every build runs it and prints `STYLE SLIPS` on a hit, and a release needs it clean
+([RELEASING.md](RELEASING.md)).
+
 ## Writing `docs/internals/` pages
 
 - One page per **system** (spawning, UI, input, lighting...), named in lower-kebab-case after the system, not after a mod, a date or a person.
@@ -112,6 +123,7 @@ repository settings and save any first page; the workflow takes over.
 - [ ] No game material, no memory dumps, no saves; nothing from `notes/` or other ignored folders staged (`git status`).
 - [ ] Every fact you added about the game is on an internals page with a tag; the mod docs link to it.
 - [ ] `python tools/docs/gen_internals_index.py` and `python tools/docs/check_links.py` are clean.
+- [ ] `python tools/docs/check_style.py` is clean for every mod whose player-facing text you changed.
 - [ ] Code comments that cite docs point at paths that exist.
 - [ ] Nothing session-specific (conversation dates, who-asked-what, test checklists) is in a tracked file.
 - [ ] The README of every folder you changed still describes the folder.

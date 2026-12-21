@@ -4,7 +4,7 @@ Webs and web zips that go where you aim, for Marvel's Spider-Man Remastered (PC,
 
 - **Marker:** a marker shows the point the camera is aimed at, on walls, roofs and ledges, up to 150 m away.
 - **Webs to the marker:** in the air, a web attaches at the marker.
-- **Zip to the marker:** the game's zip-to-point press zips Spider-Man to the marker, and he sticks to the surface there, at any angle.
+- **Zip to the marker:** the game's zip-to-point press zips Spider-Man to the marker, landing on the surface there at any angle.
 
 Everything is set in **MODS > AIMED WEBS** (pause menu). Aimed Webs works on its own; it is made to run beside saltyb's **Definitive Swinging**, which keeps
 the triggers, the web hold and the hand animations while Aimed Webs chooses where the webs go.
@@ -35,10 +35,10 @@ The marker is the game's own zip-to-point marker. Each frame it goes to the firs
 1. a ledge, wall or perch point the game found itself, **if** it lies near the centre of the screen (within 12 degrees of where the camera looks) and within REACH;
 2. otherwise, the point the camera is aimed at, found with a ray up to REACH away.
 
-The game's own targets are found from Spider-Man's movement and the stick, not from the camera, so they can lie beside or behind him; off-centre ones are
+The game's own targets are found from Spider-Man's movement and the stick, not from the camera, so they can lie beside or behind Spider-Man; off-centre ones are
 passed over. Within 40 m the game's wall test also finds walls; REACH 40 uses that test alone.
 
-With WALL ZIPS off, the marker shows only when a web can go to it: Spider-Man in the air and the point at least MINIMUM HEIGHT above him.
+With WALL ZIPS off, the marker shows only when a web can go to it: Spider-Man in the air and the point at least MINIMUM HEIGHT above Spider-Man.
 
 ## Webs
 
@@ -52,7 +52,7 @@ the surface facing it, so zips to walls at an angle and to far points stick.
 
 ## Known limits
 
-- Zips go to surfaces the game itself would not zip to. A zip to a surface Spider-Man cannot hold (glass, a sign) may drop him.
+- Zips go to surfaces the game itself would not zip to. A zip to a surface Spider-Man cannot hold (glass, a sign) may end in a fall.
 - The game's own ledge zips still use the game's own ledges, wherever they are.
 - With FALLBACK at NO FALLBACK, a web fired with no marker showing does nothing, by design.
 - The mod is built around Peter Parker. Story sections played as other characters are untested.

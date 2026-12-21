@@ -31,7 +31,7 @@ Nothing else changes from 1.0.0. To update, replace the old `WallRunningUnlocked
 - Four strengths and four charge times.
 - Jump on a wall now acts when you let go.
 
-Each has its own switch in Settings > WALL-RUNNING UNLOCKED. For camera features, see the companion mod, Fresh Perspectives.
+Each has its own switch in MODS > WALL-RUNNING UNLOCKED (pause menu). For camera features, see the companion mod, Fresh Perspectives.
 
 ### Known issues
 

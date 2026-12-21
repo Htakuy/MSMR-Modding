@@ -33,6 +33,7 @@ play-test checklists are local-only (`notes/`, git-ignored) and never committed.
 EndlessArena\build.cmd                  build -> EndlessArena\build\EndlessArena.dll / .script   (prints "BUILD OK"; the first build of any mod installs MinHook for all)
 ManhattanSkies\build.cmd                build -> ManhattanSkies\build\ManhattanSkies.dll / .script   (EchoesOfTime\ and DisableWebs\ likewise)
 python tools\docs\check_links.py        every relative markdown link and #anchor must resolve (run before committing docs)
+python tools\docs\check_style.py <Mod>  player-facing text: no "he/him/his" for Spider-Man, menu paths say MODS > (every build runs it; must be 0 before a release)
 python tools\docs\gen_internals_index.py  refresh the generated index in docs\internals\README.md
 EndlessArena\tests\run_plan.cmd 20      print the wave plan offline (no game)
 EndlessArena\tests\run_offline.cmd      resolve every game native against Spider-Man.exe on disk (no game running)

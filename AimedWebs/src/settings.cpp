@@ -1,4 +1,4 @@
-﻿#include "settings.h"
+#include "settings.h"
 
 #include "log.h"
 
@@ -24,7 +24,7 @@ namespace settings {
               "ON: a marker shows the point you are aiming at, and webs and zips go there. OFF: webs and zips are the game's own; the rows below do nothing.",
               kOffOn, 2, 1 },
             { "zip", "WALL ZIPS",
-              "ON: the zip-to-point press zips Spider-Man to the marker and he sticks to the surface there. OFF: that press does nothing at the marker; "
+              "ON: the zip-to-point press zips Spider-Man to the marker, landing on the surface there. OFF: that press does nothing at the marker; "
               "the game's own ledge zips still work, webs still go to the marker, and the marker shows only in the air, where a web can go to it.",
               kOffOn, 2, 1 },
             { "reach", "REACH",
@@ -34,7 +34,7 @@ namespace settings {
               "What a web does in the air when no marker is showing. NO FALLBACK: nothing fires, so every web goes where you aim. GAME: the game picks a point, as usual.",
               kWithout, 2, 0 },
             { "height", "MINIMUM HEIGHT",
-              "How far above Spider-Man the marker must be to take a web. ANY: points level with or below him work too. A marker lower than the limit still takes a zip.",
+              "How far above Spider-Man the marker must be to take a web. ANY: points level with or below Spider-Man work too. A marker lower than the limit still takes a zip.",
               kHeights, 4, 0 },
         };
 

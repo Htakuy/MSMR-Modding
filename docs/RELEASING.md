@@ -10,7 +10,11 @@ Releases are GitHub Releases with one asset per mod: `EndlessArena.script` or `M
 3. Test the exact `.script` you will upload: install it with Overstrike into the game and play one Campaign and one Horde run.
 4. Update the version in the mod's `mod.json` (it becomes the package's `info.json`) if it changed. Keep it plain `x.y.z`; Overstrike compares versions.
 5. Write the notes in `EndlessArena/docs/releases/<tag>.md` (what's in it, known issues with issue numbers, what is untested). Leave the line `SHA-256 of ...: __SHA256__` as is.
-6. Create the release as a **draft** first, review it on GitHub, then publish:
+   Write the Nexus page next to them (`nexus-v<version>.md`).
+6. `python tools\docs\check_style.py EndlessArena` prints `0 style slips`: Spider-Man is named, never "he"/"him"/"his", and menu paths read `MODS > <MOD NAME>`.
+   It reads the README, the release and Nexus pages of the version in `mod.json`, and the menu strings in `src/` (which are inside the package, so a slip
+   there needs a rebuild). Every build already runs it and prints `STYLE SLIPS` when one is found. Fix the text and rebuild before tagging.
+7. Create the release as a **draft** first, review it on GitHub, then publish:
 
 ```
 sha256sum EndlessArena/build/EndlessArena.script
