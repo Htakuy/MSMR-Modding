@@ -18,7 +18,7 @@ behind them. Layout and the mods are in the root [README.md](README.md):
 - `FreshPerspectives/`: camera features (map flight, idle camera, surface camera). Start at [FreshPerspectives/README.md](FreshPerspectives/README.md).
 - `WallRunningUnlocked/`: free wall running, the wall slide and the charged wall jump. Start at [WallRunningUnlocked/README.md](WallRunningUnlocked/README.md).
 - `AimedWebs/`: a marker at the camera's aim point, and webs and zips to it. Start at [AimedWebs/README.md](AimedWebs/README.md).
-- `common/`: the code the mods share: the engine layer (`log`, `memory`, `scan`, `gamethread`, `watchpoint`), `game/` (natives, entity, spawn, psinput), `modmenu/` (each mod's tab in the Settings screen), `build/` (toolchain, packing).
+- `common/`: the code the mods share: the engine layer (`log`, `memory`, `scan`, `gamethread`, `watchpoint`), `game/` (natives, entity, spawn, psinput), `modmenu/` (the pause menu's MODS entry, one tab per mod), `build/` (toolchain, packing).
 
 Each mod finds game functions by signature, hooks the game's per-frame function and acts on the game thread. The reverse-engineered knowledge
 is in [docs/internals/](docs/internals/README.md), organized by system. **Read the relevant pages and the mod's own docs before changing code.**
@@ -72,6 +72,10 @@ command file and read the log yourself; a lot of debugging works that way.
    A mod that hooks `exe+169a690` itself must use `actions::SetFilter` instead (one MinHook hook per target per DLL). Call `actions::Install()` once Spider-Man is in the
    world where the mod can wait: two scripts hooking a function at the same moment can silently cut one out (builds since 2026-11-28 take turns through a
    named mutex; older released ones do not).
+13. **Mod settings live under pause menu > MODS** (maintainer, 2026-11-30; final). MODS sits under SETTINGS and opens its own screen with one tab per mod;
+    the game's SETTINGS keeps only the game's tabs. Do not move the tabs back into Settings, and do not swap the screen for a picker row or one long list.
+    Every mod with settings registers through `common/modmenu/` and must work **installed on its own**: no mod requires, imports or checks for another to show
+    its menu, and there is no separate menu package. Do not write a mod's own menu hooks. Release notes and READMEs say **MODS > <MOD NAME>**.
 
 ## Working on this with an agent: practical notes
 

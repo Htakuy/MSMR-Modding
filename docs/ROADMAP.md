@@ -11,7 +11,7 @@ library compiled into the maintainer's own mods (cleaner than three copies of th
 What stays open from that idea (small, internal):
 - **The tab-list banner** still says SETTINGS (baked into the pause menu's Flash at creation); a fix would live in `common/modmenu/`.
 - **Credit.** The method is SpidyVR's (see THIRD_PARTY_NOTICES.md); keep that.
-- **Other mods that also touch the pause menu.** `ModMenu` hooks the game's menu functions itself and shares one set of Settings tabs only among our own DLLs; it does not detect or defer to a third-party menu mod. If one ever appears, check for duplicate tabs and id clashes (tab id 94+, setting numbers 0x400+) before shipping alongside it.
+- **Other mods that also touch the pause menu.** `ModMenu` hooks the game's menu functions itself and shares one MODS screen only among our own DLLs; it does not detect or defer to a third-party menu mod. If one ever appears, check for duplicate tabs and id clashes (tab id 94+, setting numbers 0x400+) before shipping alongside it.
 
 
 ## Shareable presets (idea, 2026-11-08)

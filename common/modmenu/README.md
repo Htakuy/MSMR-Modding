@@ -1,6 +1,6 @@
-# modmenu (the shared Settings-tab library)
+# modmenu (the shared MODS menu library)
 
-Puts one tab per installed script mod into the game's **Settings** screen, after the game's own tabs. (The earlier separate MODS entry on the pause menu's first page is still in `modmenu.cpp`, switched off by `kModsPageItem`; it is not maintained.)
+Adds a **MODS** entry under **SETTINGS** in the pause menu. It opens the game's options screen with one tab per installed script mod; SETTINGS keeps only the game's own tabs. The title screen has no MODS entry. A script built with the earlier version of this library, if it starts first, still puts every tab into Settings.
 Every mod compiles `modmenu.cpp` into its own DLL. The first mod to start becomes the host (it hooks the game's menu functions once and
 builds every tab); the others find it through a named shared object (`Local\MSMR_ModMenu_v1_<pid>`) and hand over their rows and callbacks,
 so load order does not matter.

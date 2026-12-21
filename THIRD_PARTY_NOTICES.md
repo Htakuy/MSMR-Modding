@@ -99,7 +99,7 @@ Game assets belong to their owners and are not distributed.
 
 ## SpidyVR (reference and method)
 
-The ENDLESS ARENA tab (`EndlessArena/src/menu.cpp`, `settings.cpp`) and the shared code that adds it to the game's Settings (`common/modmenu/`: one tab per script mod, the game's own tab and first-page code) follow the method that
+The ENDLESS ARENA tab (`EndlessArena/src/menu.cpp`, `settings.cpp`) and the shared code that adds it to the game's menus (`common/modmenu/`: one tab per script mod, the game's own tab and first-page code) follow the method that
 **Ilya Mezerowsky's SpidyVR** (https://github.com/IlyaMez/SpidyVR, GPL-3.0) documents and uses for its SPIDY VR tab: copy a
 tab, a setting and a heading from the game's own menu config, build the tab with the game's own builder, append it to
 the tabs handed to Flash, and answer for the new setting numbers by hooking the game's per-setting functions. The
@@ -113,10 +113,10 @@ That mod was read for which fields to write and how often; no code from it is co
 
 Fresh Perspectives moves the gameplay camera by the method SpidyVR documents and uses (`src/game_bridge.cpp`): the follow camera mover's commit, the
 camera transform layout and the position setter, with their addresses for Spider-Man.exe 4.0630.0.0. The code in `FreshPerspectives/src` is written for
-this mod, and its Settings tab uses `common/modmenu` (see above). The MinHook notice at the top of this file covers `FreshPerspectives.dll` too.
+this mod, and its menu tab uses `common/modmenu` (see above). The MinHook notice at the top of this file covers `FreshPerspectives.dll` too.
 
 Wall-Running Unlocked (`WallRunningUnlocked/`) uses the same follow camera commit to hold the view as a downward wall run starts, and `common/modmenu`
-for its Settings tab. The MinHook notice covers `WallRunningUnlocked.dll` too.
+for its menu tab. The MinHook notice covers `WallRunningUnlocked.dll` too.
 
 Aimed Webs (`AimedWebs/`) casts its rays through `common/game/rays`, which follows SpidyVR's `src/native_rays.cpp`: the physics query, the
 copied native query and the hit records, with their addresses for Spider-Man.exe 4.0630.0.0. The code is written for this repository. The MinHook notice

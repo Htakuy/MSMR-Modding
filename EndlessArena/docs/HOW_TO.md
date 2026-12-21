@@ -64,7 +64,7 @@ The roster is generated: `tools/roster/gen_roster.py` -> `src/roster_data.inc`. 
 
 ## Tune settings without code (the ini)
 
-The run settings (difficulty, enemy mix, factions, bosses, rewards) are also in the game: **pause menu > SETTINGS > ENDLESS ARENA** (the last tabs). Our mods add their tabs to the game's Settings through `common/modmenu/` (Manhattan Skies uses it too); the rows below are the ones the ini holds.
+The run settings (difficulty, enemy mix, factions, bosses, rewards) are also in the game: **pause menu > MODS > ENDLESS ARENA**. Our mods add their tabs to that menu through `common/modmenu/` (Manhattan Skies uses it too); the rows below are the ones the ini holds.
 
 `EndlessMode.ini` is in `Documents\Marvel's Spider-Man Remastered\EndlessMode\` (your Documents folder) and is written with defaults on first launch. It is outside the game folder on purpose: Overstrike wipes `scripts\` on every Install mods.
 

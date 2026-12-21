@@ -21,7 +21,7 @@ namespace settings {
     const std::vector<Row>& Rows();
     constexpr size_t kMaxRows = 128, kMaxChoices = 14;
 
-    // One tab, ENDLESS ARENA, whose first row (SHOWING) picks a section; only that section's rows are on screen, so the game's settings screen
+    // One tab, ENDLESS ARENA, whose first row (SHOWING) picks a section; only that section's rows are on screen, so the game's options screen
     // stays small (117 rows at once made it lag). Campaign and Horde keep separate rows: sections 0-6 are the Campaign's, 7-9 Horde's.
     constexpr int kSections = 10;
     const char* SectionName(int section);

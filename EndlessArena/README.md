@@ -64,7 +64,7 @@ This mod lives in `EndlessArena/` of the [MSMR-Modding](../README.md) repository
 | `tests/` | Offline checks: signature resolution and the wave planner |
 | `data/` | Source for an optional Overstrike `.stage` (spawner config), and `data/recon/` recorded paths |
 | `docs/` | This mod's design, ledger, bugs and release notes |
-| `../common/` | Shared code: `modmenu/` (this mod's Settings tab), `game/` (natives, entity, spawn, psinput), `build/` (toolchain, packing) |
+| `../common/` | Shared code: `modmenu/` (this mod's tab under MODS), `game/` (natives, entity, spawn, psinput), `build/` (toolchain, packing) |
 | [`../docs/`](../docs/README.md) | Shared knowledge: game internals, reverse-engineering method, getting started |
 | `data/recon/` | Walk paths and portal points recorded in game at Ryker's |
 | [`../recon/`](../recon/README.md) | Generated reflection dumps of the game (types, enums, events); addresses are build-specific |

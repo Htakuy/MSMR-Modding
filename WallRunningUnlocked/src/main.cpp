@@ -1,5 +1,5 @@
 // Wall-Running Unlocked: wall runs in every direction, steered relative to the camera (wallrun.cpp, with the animations swapped by clips.cpp), and a wall slide on
-// the dodge button (slide.cpp). Each has a switch in Settings > WALL-RUNNING UNLOCKED. Spider-Man.exe 4.0630.0.0 only. Log: scripts\WallRunningUnlocked.log.
+// the dodge button (slide.cpp). Each has a switch in MODS > WALL-RUNNING UNLOCKED. Spider-Man.exe 4.0630.0.0 only. Log: scripts\WallRunningUnlocked.log.
 #include "camerahold.h"
 #include "charge.h"
 #include "menu.h"

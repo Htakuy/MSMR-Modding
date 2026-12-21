@@ -25,7 +25,7 @@ against the city's solid geometry, cast inside the game's own physics query; cha
 
 ## `modmenu/`: the Settings-tab library
 
-One tab per mod in the game's Settings screen; see [modmenu/README.md](modmenu/README.md).
+A MODS entry in the pause menu with one tab per mod; see [modmenu/README.md](modmenu/README.md).
 
 ## `build/`: toolchain and packaging
 

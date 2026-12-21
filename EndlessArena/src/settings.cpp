@@ -226,7 +226,7 @@ namespace settings {
         bool IsHorde(const std::string& key) { return key.rfind("h_", 0) == 0 || key == "horde_level"; }
 
         // The menu is one plain list, shared by both modes, with only the rows that matter on screen (a long list, headings and extra tabs all made
-        // the game's settings screen lag). Every other row is hidden but still exists: the ini, the presets and the defaults reach it. Each shown
+        // the game's options screen lag). Every other row is hidden but still exists: the ini, the presets and the defaults reach it. Each shown
         // row's description says which mode it is for.
         void ChooseShown() {
             struct Shown { const char* key; const char* scope; };

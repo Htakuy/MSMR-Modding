@@ -60,7 +60,7 @@ Full chronology, with every recording: [ui-recordings.md](ui-recordings.md). Cha
 ## The pause menu and mod tabs in Settings (2026-11-08; `common/modmenu/`, `docs/internals/atmosphere-and-menu-recon-log.md` Parts 5-9)
 
 - The Settings tab method is SpidyVR's (see `THIRD_PARTY_NOTICES.md`): `OpenOptions` `exe+7dd9f0`, tab builder `exe+807740`, AddItem `exe+80a220`, callback dispatcher
-  `exe+7dc400`, text lookups `exe+1749970` / `exe+1749ae0`. `common/modmenu/` appends one tab per mod after the game's own tabs on the Settings screen (13 hooks, host chosen through a named shared object). A separate MODS entry on the pause menu's first page was built and verified too, then dropped on 2026-11-09 in favour of Settings tabs (`kModsPageItem` in `modmenu.cpp`).
+  `exe+7dc400`, text lookups `exe+1749970` / `exe+1749ae0`. `common/modmenu/` adds a **MODS** item under SETTINGS on the pause menu's first page (13 hooks, host chosen through a named shared object). It opens the options screen with only the mods' tabs, by having the tab builder return false for the game's tabs. From 2026-11-09 to 2026-11-30 the tabs were appended to Settings instead.
 - The Options movie takes the tab-list banner from `_locStrings.PAUSE_OPTION_SETTINGS` (it stays "SETTINGS") and the in-tab header from the tab's `menu_header`.
 - The pause menu **closes itself on a lighting change** by sending Flash `CloseMenu` from `exe+7dc06b`; swallowing that call for a few seconds keeps the menu open.
 - Scaleform `GfxValue` / ObjectInterface vtable slots: 2 Release, 5 SetMember, 15 PushBack.

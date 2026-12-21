@@ -36,7 +36,6 @@ namespace {
     constexpr uintptr_t kPageItemReturn = 0x7dd8ae;   // where the first page's item loop gets back from AddItem
     constexpr uintptr_t kSettingType = 0x3a7d6e8, kHeadingType = 0x3a7d838;
     constexpr uint32_t kSettingsItem = 5;             // the first page's SETTINGS (its Select case calls kOpenOptions)
-    constexpr bool kModsPageItem = false;             // 2026-11-09: no separate MODS entry; the tabs sit in Settings (set true for the old MODS screen, which also needs BuildTabHook's old filter)
     constexpr uint32_t kModsItem = 0x3ff;             // our MODS item (the game's Select switch ignores numbers above 0x1d)
     constexpr uint32_t kFirstTabId = 94;              // game tabs 2-10, Endless Arena's old own tab 93
     constexpr int kFirstSetting = 0x400;              // game settings 0-122, Endless Arena's old own rows 0x200+; mod m row id r -> 0x400 + m*0x100 + r
@@ -351,16 +350,15 @@ namespace {
         if (name == reinterpret_cast<const char*>(g_base + kOpenOptionsName) && args && count >= 1 && (args[0].type & kTypeMask) == kArray && args[0].objects) {
             ++g_open_count;
             Log("modmenu: options screen opening (#%llu, %d mod tab(s))", (unsigned long long)g_open_count, g_count.load());
-            // Settings screen: the mods' tabs go after the game's own (the pause menu's Flash/options screen is the game's).
-            if (g_count.load() && Templates()) {
-                g_mods_screen = true;   // an options screen with our tabs is open
+            // The MODS screen is the game's options screen holding only the mods' tabs (the game's own were skipped by BuildTabHook).
+            if (g_mods_screen)
                 for (int m = 0; m < g_count.load(); ++m) AddModTab(m, args[0]);
-            }
         }
         return g_invoke(ui, name, args, count, a, b, c, d);
     }
     // While the MODS screen is being built, the game's own tabs (and an older script's tab) come back unbuilt, so the game skips them.
     bool __fastcall BuildTabHook(GfxValue* out, void* movie, const void* tab) {
+        if (g_mods_screen && !t_building) return false;
         return g_build_tab(out, movie, tab);
     }
     std::unordered_map<uint32_t, const char*> g_page_texts;   // MODS and its help, filled at install
@@ -397,7 +395,7 @@ namespace {
         if (_ReturnAddress() != reinterpret_cast<void*>(g_base + kPageItemReturn)) return made;
         ++g_page_calls;
         NotifyClosed();   // the first page is being built: no options screen is open
-        if (!kModsPageItem || !g_count.load() || t_building || g_page_off) return made;
+        if (!g_count.load() || t_building || g_page_off) return made;
         AddModsItem(array, movie, item);
         return made;
     }
@@ -416,8 +414,10 @@ namespace {
         if (hash == Get<uint32_t>(g_base + kSelectHash) && has_int) {
             if (g_selects++ < 20) Log("modmenu: Select %u", arg);
             if (arg == kModsItem) {   // A on MODS: the options screen with only the mods' tabs
-                g_mods_screen = true;
-                Reopen(ui);
+                if (g_count.load() && Templates()) {   // without templates there would be no tabs at all
+                    g_mods_screen = true;
+                    Reopen(ui);
+                }
                 return;
             }
             if (arg == kSettingsItem) NotifyClosed();   // the game's own SETTINGS: its own tabs

@@ -5,7 +5,7 @@ Two time-based abilities from *Spider-Man: Edge of Time*, for Marvel's Spider-Ma
 - **Hyper-Sense** (the Amazing Spider-Man's power in the game): slow motion (**T** / **D-pad Right**) plus a fading trail of Spider-Man after-images. Do not run it together with another slow-motion mod such as nanodanc's QuantumBreak: both toggle the same keys and write the same time-scale fields.
 - **Accelerated Decoy** (Spider-Man 2099's power in the game): the same button leaves **one** copy of Spider-Man at the player's current position, in the same pose and suit. Enemies target the decoy before Spider-Man. No slow motion in this ability, apart from a brief beat when the decoy appears.
 
-All settings are in the in-game **ECHOES OF TIME** tab of the shared mod menu (Settings screen; code in `../ModMenu`); each choice is saved at once to
+All settings are in the in-game **ECHOES OF TIME** tab of the shared mod menu (pause menu > MODS; code in `../common/modmenu`); each choice is saved at once to
 `Documents\Marvel's Spider-Man Remastered\EchoesOfTime\EchoesOfTime.ini` (`[menu]`, choice indexes). Each ability keeps its own rows, so switching away and back finds them as they were.
 `[advanced]` there has knobs with no row: `min_speed`, `max`, `spacing`, `y_offset`, `yaw_offset`, `back_offset`, `hide_spawn`, `pose_copy`, `only_slowmo`, `actor`, `effect` (a .material path), and for the decoy
 `decoy_hide_spawn`, `decoy_hide_end`, `decoy_show_target` (see below).

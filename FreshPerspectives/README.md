@@ -8,7 +8,7 @@ idle camera and a camera that treats walls as the floor.
   letterbox bars.
 - **Surface camera:** the wall Spider-Man crawls or runs on becomes the camera's floor.
 
-Everything is set in **Settings > FRESH PERSPECTIVES**, and each part has its own switch. Wall running in every direction and the wall slide are a separate
+Everything is set in **MODS > FRESH PERSPECTIVES** (pause menu), and each part has its own switch. Wall running in every direction and the wall slide are a separate
 mod, [Wall-Running Unlocked](../WallRunningUnlocked/README.md); the two work alone or together.
 
 ## Install
@@ -114,7 +114,7 @@ offline. `tests\fx_run.cmd <picture.rgba> <folder>` runs the screen effects on a
 ## Credits
 
 - The camera method (the follow camera's commit, the transform layout and the position setter) is from **Ilya Mezerowsky's SpidyVR**
-  (https://github.com/IlyaMez/SpidyVR, GPL-3.0). The Settings tab uses the repository's shared `common/modmenu`, which follows the same author's method.
+  (https://github.com/IlyaMez/SpidyVR, GPL-3.0). The menu tab uses the repository's shared `common/modmenu`, which follows the same author's method.
 - The idea of a camera that rotates with the surface, and an early lead on where to look, came from **ButtersTM's Actor Relative Camera** for
   Marvel's Spider-Man 2. No code from it is used.
 - MinHook by Tsuda Kageyu.

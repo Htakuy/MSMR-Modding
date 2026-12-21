@@ -36,7 +36,7 @@ namespace director {
         int countdown_s = 5;
         bool roguelike = true;           // campaign/faction: boons, curses, run loadout (docs/ROGUELIKE.md)
         bool sinister = false;           // test: the run opens with the secret chapter (`run campaign sinister`)
-        bool player_settings = false;    // the run follows the player's Settings tab (settings.h): factions, order, bosses, mix
+        bool player_settings = false;    // the run follows the player's MODS tab (settings.h): factions, order, bosses, mix
         bool has_first_spawn = false;    // the first wave of the run spawns here (around the corner) and runs in
         float first_spawn[3] = {};
     };

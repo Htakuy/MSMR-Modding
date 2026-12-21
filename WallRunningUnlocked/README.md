@@ -6,7 +6,7 @@ Wall running in every direction, a wall slide and a charged wall jump for Marvel
 - **Wall slide:** holding dodge on a wall, clinging, perched or mid-run, slides Spider-Man down it; jump launches off.
 - **Charged wall jump:** holding jump on a wall charges the jump off it, or the web pull-up; letting go releases it.
 
-Everything is set in **Settings > WALL-RUNNING UNLOCKED**, and each of the three has its own switch.
+Everything is set in **MODS > WALL-RUNNING UNLOCKED** (pause menu), and each of the three has its own switch.
 
 ## Install
 
@@ -93,5 +93,5 @@ The game knowledge behind it is in [docs/internals](../docs/internals/README.md)
 ## Credits
 
 - The camera method used to hold the view and follow a jump (the follow camera's commit and the position setter) is from **Ilya Mezerowsky's SpidyVR**
-  (https://github.com/IlyaMez/SpidyVR, GPL-3.0). The Settings tab uses the repository's shared `common/modmenu`, which follows the same author's method.
+  (https://github.com/IlyaMez/SpidyVR, GPL-3.0). The menu tab uses the repository's shared `common/modmenu`, which follows the same author's method.
 - MinHook by Tsuda Kageyu.

@@ -2,8 +2,8 @@
 
 #include <cstdint>
 
-// MSMR Mod Menu: one tab per installed script mod, added after the game's own tabs on the Settings screen.
-// (The earlier separate MODS entry on the pause menu's first page is still in modmenu.cpp but switched off by kModsPageItem; it is not maintained.) Spider-Man.exe 4.0630.0.0 only.
+// MSMR Mod Menu: a MODS entry under SETTINGS in the pause menu, opening an options screen with one tab per installed script mod.
+// The game's own SETTINGS keeps only its own tabs. Spider-Man.exe 4.0630.0.0 only.
 //
 // Every participating script compiles this same file. The first one to call Register() in the process becomes the host: it hooks the
 // game's menu functions once and builds every mod's tab. Later ones find the host through a named shared object and only hand it their
@@ -11,6 +11,8 @@
 //
 // Method: SpidyVR (IlyaMezerowsky, GPL-3.0, https://github.com/IlyaMez/SpidyVR) found how to add a tab and a first-page button to the
 // game's Settings; Endless Arena re-implemented the tab. Addresses and the tab method: Manhattan Skies docs/internals/atmosphere-and-menu-recon-log.md Part 6.
+// FIXED LAYOUT (maintainer, 2026-11-30; AGENTS.md rule 13): mod settings live ONLY under pause menu > MODS. Do not move the tabs back into
+// the game's SETTINGS, replace the screen with a picker row or one long list, or make any mod depend on another mod being installed.
 namespace modmenu {
     constexpr uint32_t kProtocol = 1;
     constexpr int kMaxRowId = 255;       // row ids 0..255 (they become setting numbers)

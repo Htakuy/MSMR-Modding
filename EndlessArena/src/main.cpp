@@ -1445,8 +1445,8 @@ static void Main() {
         guards::Install();
         LoadBossFlags();
         {
-            uint32_t m = menu::Install();   // the ENDLESS ARENA tab in the game's Settings
-            if (m) LOG("menu: settings tab not installed (%u)", m);
+            uint32_t m = menu::Install();   // the ENDLESS ARENA tab under pause menu > MODS
+            if (m) LOG("menu: MODS tab not installed (%u)", m);
         }
         gfx::InstallTextCapture();   // before the HUD loads its texts (panel titles/buttons can then be changed)
         portal::Start(HeroPosNow);

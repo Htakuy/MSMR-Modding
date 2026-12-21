@@ -3,7 +3,7 @@
 Time of day, sky, sun and fog control for Marvel's Spider-Man Remastered (Steam, `Spider-Man.exe` 4.0630.0.0 only). A native `.script` for Overstrike's script support. Part of the [MSMR-Modding](../README.md) repository; its `recon/` folder (game-derived catalogs, dumps, screenshots) is git-ignored and never committed.
 
 ## What it does
-A **MANHATTAN SKIES** tab in the game's **pause menu > SETTINGS** (added by `../common/modmenu/`):
+A **MANHATTAN SKIES** tab in the game's **pause menu > MODS** (added by `../common/modmenu/`):
 
 | Row | What it does |
 |---|---|

@@ -242,7 +242,7 @@ namespace portal {
             run.has_first_spawn = true;
             for (int i = 0; i < 3; i++) run.first_spawn[i] = a->first_spawn[i];
         }
-        // The player's Settings tab (settings.h) decides the rest of the run.
+        // The player's MODS tab (settings.h) decides the rest of the run.
         run.player_settings = true;
         const std::string P;   // one set of settings for both modes
         run.countdown_s = settings::Value(P + "countdown", 3);
