@@ -64,7 +64,7 @@ namespace {
         int n = 0;
         auto add = [&](int id) { if (n < max) ids[n++] = id; };
         add(kPresetId);
-        add(kHeadSky); add(kTimeId); if (atmpacks::LabelCount(VersionSlot()) > 1 || atmpacks::Blocked()) add(kVersionId); add(kCycleId); if (sky::Get(sky::kCycle) > 0 && atmpacks::AnyMods()) add(kCycleAtmId); add(kStyleId);
+        add(kHeadSky); add(kTimeId); if (atmpacks::LabelCount(VersionSlot()) > 1 || atmpacks::Blocked() || atmpacks::Failed()) add(kVersionId); add(kCycleId); if (sky::Get(sky::kCycle) > 0 && atmpacks::AnyMods()) add(kCycleAtmId); add(kStyleId);
         if (sky::Get(sky::kStyle) > 0) add(kVariantId);
         add(kHeadSun); add(kDirId); add(kHeightId); add(kColorId); add(kColorAmtId); add(kBrightId); add(kFogId); add(kFogDistId); add(kFogColorId); add(kFogColorAmtId); add(kHazeId);
         add(kHeadImage); add(kExposureId); add(kFilterId); add(kCloudsId); add(kAmbientId); add(kAmbientColorId);
@@ -88,6 +88,13 @@ namespace {
                     out->title = "ATMOSPHERE";
                     out->help = "Atmosphere mods were found in your Atmospheres folder, but they can only be used when at least one mod that replaces game files (a .smpcmod, for example) is installed with Overstrike. Install any such mod, press Install mods, and start the game again.";
                     out->choices = kNeeds; out->choice_count = 1;
+                    break;
+                }
+                if (atmpacks::Failed()) {   // mod files are in the folder but none could be loaded
+                    static const char* const kFailed[] = { "FAILED: SEE THE LOG" };
+                    out->title = "ATMOSPHERE";
+                    out->help = "Atmosphere mods were found in your Atmospheres folder, but none could be loaded. The reason is in scripts\\ManhattanSkies.log, in the lines that start with atmpacks: or toc:.";
+                    out->choices = kFailed; out->choice_count = 1;
                     break;
                 }
                 out->title = "ATMOSPHERE";

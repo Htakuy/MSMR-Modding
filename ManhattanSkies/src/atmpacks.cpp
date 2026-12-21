@@ -46,31 +46,119 @@ namespace {
     std::vector<Pack> g_packs;
     std::vector<std::string> g_label_store[kSlots];
     std::vector<const char*> g_labels[kSlots];
-    std::atomic<bool> g_started{ false }, g_ready{ false }, g_blocked{ false };   // blocked: mods were found but there is no archive to borrow
+    std::atomic<bool> g_started{ false }, g_ready{ false }, g_blocked{ false }, g_failed{ false };   // blocked: mods were found but there is no archive to borrow
 
-    // ---- libdeflate.dll, which the game ships (raw deflate, the zip's method 8) ----
-    using AllocFn = void* (__cdecl*)();
-    using DecompFn = int(__cdecl*)(void*, const void*, size_t, void*, size_t, size_t*);
-    using FreeFn = void(__cdecl*)(void*);
-    AllocFn g_alloc = nullptr;
-    DecompFn g_decomp = nullptr;
-    FreeFn g_free = nullptr;
-
-    bool LoadDeflate() {
-        if (g_decomp) return true;
-        HMODULE m = GetModuleHandleW(L"libdeflate.dll");
-        if (!m) {
-            wchar_t exe[MAX_PATH] = {};
-            GetModuleFileNameW(nullptr, exe, MAX_PATH);
-            std::filesystem::path p = std::filesystem::path(exe).parent_path() / L"libdeflate.dll";
-            m = LoadLibraryW(p.c_str());
+    // ---- raw deflate (RFC 1951), the zip's method 8. Built in: the game folder does not always have a libdeflate.dll (a user's log, 2026-12-21: every mod failed to unpack). ----
+    struct Huff { uint16_t count[16]; uint16_t symbol[320]; };
+    void BuildHuff(Huff& h, const uint8_t* len, int n) {
+        std::memset(&h, 0, sizeof(h));
+        for (int i = 0; i < n; ++i) ++h.count[len[i]];
+        uint16_t offs[16];
+        offs[1] = 0;
+        for (int i = 1; i < 15; ++i) offs[i + 1] = (uint16_t)(offs[i] + h.count[i]);
+        for (int i = 0; i < n; ++i) if (len[i]) h.symbol[offs[len[i]]++] = (uint16_t)i;
+    }
+    struct BitIn {
+        const uint8_t* p; size_t n, pos = 0; uint32_t buf = 0; int cnt = 0; bool bad = false;
+        int Bits(int need) {
+            while (cnt < need) {
+                if (pos >= n) { bad = true; return 0; }
+                buf |= (uint32_t)p[pos++] << cnt;
+                cnt += 8;
+            }
+            const int v = (int)(buf & ((1u << need) - 1));
+            buf >>= need; cnt -= need;
+            return v;
         }
-        if (!m) { LOG("atmpacks: libdeflate.dll not found"); return false; }
-        g_alloc = reinterpret_cast<AllocFn>(GetProcAddress(m, "libdeflate_alloc_decompressor"));
-        g_decomp = reinterpret_cast<DecompFn>(GetProcAddress(m, "libdeflate_deflate_decompress"));
-        g_free = reinterpret_cast<FreeFn>(GetProcAddress(m, "libdeflate_free_decompressor"));
-        if (!g_alloc || !g_decomp || !g_free) { LOG("atmpacks: libdeflate.dll lacks the functions needed"); g_decomp = nullptr; return false; }
-        return true;
+    };
+    int Decode(BitIn& in, const Huff& h) {
+        int code = 0, first = 0, index = 0;
+        for (int len = 1; len <= 15; ++len) {
+            code |= in.Bits(1);
+            if (in.bad) return -1;
+            const int count = h.count[len];
+            if (code - count < first) return h.symbol[index + (code - first)];
+            index += count; first += count; first <<= 1; code <<= 1;
+        }
+        return -1;
+    }
+    bool Inflate(const uint8_t* src, size_t srclen, uint8_t* dst, size_t dstlen) {
+        static const uint16_t lbase[] = { 3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258 };
+        static const uint16_t lext[] = { 0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0 };
+        static const uint16_t dbase[] = { 1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577 };
+        static const uint16_t dext[] = { 0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13 };
+        BitIn in{ src, srclen };
+        size_t out = 0;
+        int last;
+        do {
+            last = in.Bits(1);
+            const int type = in.Bits(2);
+            if (in.bad) return false;
+            if (type == 0) {
+                in.buf = 0; in.cnt = 0;   // stored block: to the byte boundary
+                if (in.pos + 4 > srclen) return false;
+                const unsigned len = src[in.pos] | (src[in.pos + 1] << 8), nlen = src[in.pos + 2] | (src[in.pos + 3] << 8);
+                in.pos += 4;
+                if ((len ^ 0xFFFFu) != nlen || in.pos + len > srclen || out + len > dstlen) return false;
+                std::memcpy(dst + out, src + in.pos, len);
+                in.pos += len; out += len;
+            } else if (type == 1 || type == 2) {
+                Huff lit, dist;
+                uint8_t lengths[320] = {};
+                if (type == 1) {
+                    int i = 0;
+                    for (; i < 144; ++i) lengths[i] = 8;
+                    for (; i < 256; ++i) lengths[i] = 9;
+                    for (; i < 280; ++i) lengths[i] = 7;
+                    for (; i < 288; ++i) lengths[i] = 8;
+                    BuildHuff(lit, lengths, 288);
+                    uint8_t dl[30];
+                    for (auto& d : dl) d = 5;
+                    BuildHuff(dist, dl, 30);
+                } else {
+                    const int nlen = in.Bits(5) + 257, ndist = in.Bits(5) + 1, ncode = in.Bits(4) + 4;
+                    if (in.bad || nlen > 286 || ndist > 30) return false;
+                    static const uint8_t order[19] = { 16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15 };
+                    uint8_t cl[19] = {};
+                    for (int i = 0; i < ncode; ++i) cl[order[i]] = (uint8_t)in.Bits(3);
+                    Huff ch;
+                    BuildHuff(ch, cl, 19);
+                    int idx = 0;
+                    while (idx < nlen + ndist) {
+                        int sym = Decode(in, ch);
+                        if (sym < 0) return false;
+                        if (sym < 16) lengths[idx++] = (uint8_t)sym;
+                        else {
+                            int rep, val = 0;
+                            if (sym == 16) { if (idx == 0) return false; val = lengths[idx - 1]; rep = 3 + in.Bits(2); }
+                            else if (sym == 17) rep = 3 + in.Bits(3);
+                            else rep = 11 + in.Bits(7);
+                            if (in.bad || idx + rep > nlen + ndist) return false;
+                            while (rep--) lengths[idx++] = (uint8_t)val;
+                        }
+                    }
+                    BuildHuff(lit, lengths, nlen);
+                    BuildHuff(dist, lengths + nlen, ndist);
+                }
+                for (;;) {
+                    int sym = Decode(in, lit);
+                    if (sym < 0) return false;
+                    if (sym < 256) { if (out >= dstlen) return false; dst[out++] = (uint8_t)sym; }
+                    else if (sym == 256) break;
+                    else {
+                        sym -= 257;
+                        if (sym >= 29) return false;
+                        const int len = lbase[sym] + in.Bits(lext[sym]);
+                        const int ds = Decode(in, dist);
+                        if (ds < 0 || ds >= 30) return false;
+                        const size_t d = (size_t)dbase[ds] + (size_t)in.Bits(dext[ds]);
+                        if (in.bad || d > out || out + len > dstlen) return false;
+                        for (int i = 0; i < len; ++i) { dst[out] = dst[out - d]; ++out; }
+                    }
+                }
+            } else return false;
+        } while (!last);
+        return out == dstlen;
     }
 
     template <typename T>
@@ -124,13 +212,9 @@ namespace {
         f.read(reinterpret_cast<char*>(raw.data()), e.csize);
         if (!f) return false;
         if (e.method == 0) { out = std::move(raw); return true; }
-        if (e.method != 8 || !LoadDeflate()) return false;
+        if (e.method != 8) return false;
         out.assign(e.usize, 0);
-        void* d = g_alloc();
-        size_t actual = 0;
-        const int rc = d ? g_decomp(d, raw.data(), raw.size(), out.data(), out.size(), &actual) : -1;
-        if (d) g_free(d);
-        return rc == 0 && actual == e.usize;
+        return Inflate(raw.data(), raw.size(), out.data(), out.size());
     }
 
     uint64_t Fnv(const std::string& s, uint64_t h = 1469598103934665603ULL) {
@@ -306,14 +390,14 @@ namespace {
             }
             if (!options) LOG("atmpacks: %s has no usable options", mp.filename().string().c_str());
         }
-        if (packs.empty()) { g_ready = true; return; }
+        if (packs.empty()) { LOG("atmpacks: %zu mod file(s) found but none could be used (see the lines above)", mods.size()); g_failed = true; g_ready = true; return; }
         // ids must ascend when added; unique
         std::sort(assets.begin(), assets.end(), [](const NewAsset& a, const NewAsset& b) { return a.id < b.id; });
         assets.erase(std::unique(assets.begin(), assets.end(), [](const NewAsset& a, const NewAsset& b) { return a.id == b.id; }), assets.end());
         // the game's asset table appears in memory shortly after the game starts: wait for it (up to 3 minutes)
         bool located = false;
         for (int i = 0; i < 90 && !located; ++i) { located = toc::Locate(true); if (!located) Sleep(2000); }
-        if (!located) { LOG("atmpacks: the game's asset table was not found; no atmosphere mods this session"); return; }
+        if (!located) { LOG("atmpacks: the game's asset table was not found; no atmosphere mods this session"); g_failed = true; g_ready = true; return; }
         const bool pretend = std::filesystem::exists(data / L"force_blocked.txt", ec);   // test switch: behave as if there were no Overstrike archive
         const int arch = pretend ? -1 : toc::PickRawArchive();
         if (arch < 0) {
@@ -324,7 +408,7 @@ namespace {
         }
         size_t added = 0;
         for (const auto& a : assets) {
-            if (!toc::AddAsset(a.id, (uint32_t)arch, a.path.c_str(), a.size)) { LOG("atmpacks: adding assets failed after %zu; stopping", added); return; }
+            if (!toc::AddAsset(a.id, (uint32_t)arch, a.path.c_str(), a.size)) { LOG("atmpacks: adding assets failed after %zu; stopping", added); g_failed = true; g_ready = true; return; }
             ++added;
         }
         {
@@ -350,6 +434,7 @@ namespace {
     bool Ready() { return g_ready; }
     bool IsMod(uint64_t id) { if (!g_ready) return false; std::lock_guard<std::mutex> lk(g_mu); for (const auto& p : g_packs) if (p.id == id) return true; return false; }
     bool Blocked() { return g_blocked; }
+    bool Failed() { return g_failed; }
     bool AnyMods() { if (!g_ready) return false; std::lock_guard<std::mutex> lk(g_mu); return !g_packs.empty(); }
 
     // Unpacks a mod's textures into the cache the first time it is needed (a second or less); the game reads them through the redirect in toc.cpp.

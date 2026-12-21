@@ -11,7 +11,7 @@ mods for [Overstrike](https://www.nexusmods.com/marvelsspidermanremastered/mods/
 | Mod | What it is | Status |
 |---|---|---|
 | [**Endless Arena**](EndlessArena/README.md) | Waves of enemies, bosses, boons and curses on Ryker's Island, until you go down | Beta released |
-| [**Manhattan Skies**](ManhattanSkies/README.md) | Time of day, sky, sun, fog and image controls from the pause menu: 124 skies, atmosphere mods per time of day, a dynamic day-night cycle, presets, Early Morning | 1.0.0 |
+| [**Manhattan Skies**](ManhattanSkies/README.md) | Time of day, sky, sun, fog and image controls from the pause menu: 124 skies, atmosphere mods per time of day, a dynamic day-night cycle, presets, Early Morning | 1.0.1 |
 | [**Echoes of Time**](EchoesOfTime/README.md) | Two time-based abilities from Spider-Man: Edge of Time: Hyper-Sense (slow motion with a trail of after-images) and Accelerated Decoy (one decoy that enemies prioritize), all in the Settings screen | 1.0.1 |
 | [**Disable Webs**](DisableWebs/README.md) | F7 turns off swinging, zipping, point launch, the web shooter and the web-assisted wall-run moves | 1.0.0 |
 | [**Fresh Perspectives**](FreshPerspectives/README.md) | A camera flight into the map, a cinematic idle camera and walls as the camera's floor | 1.0.0 |
