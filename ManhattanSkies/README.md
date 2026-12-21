@@ -36,7 +36,7 @@ Write a line to `<game>\scripts\ManhattanSkies.cmd`; results go to `<game>\scrip
 Add `ManhattanSkies.script` (from the release, or `build\` after `build.cmd`, which also copies it into Overstrike's Mods Library) to Overstrike's mod list and press **Install mods**. Overstrike needs **Enable .script support** and **Add '-scripts' to commandline.txt** on.
 
 ## Status
-1.0.0 (2026-11-28). Release notes: [`docs/releases/manhattan-skies-v1.0.0.md`](docs/releases/manhattan-skies-v1.0.0.md).
+1.0.1 (2026-12-21). Release notes: [`docs/releases/manhattan-skies-v1.0.1.md`](docs/releases/manhattan-skies-v1.0.1.md). Earlier: [1.0.0](docs/releases/manhattan-skies-v1.0.0.md).
 
 ## Known limits
 - A sun color edit can leave tinted patches in cached lighting until the time of day is changed.
