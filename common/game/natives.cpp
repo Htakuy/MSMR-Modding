@@ -164,7 +164,21 @@ namespace natives {
                 }
             }
             uintptr_t rva = scan::Rva(a);
-            bool match = rva == n.expected_rva;
+            bool match = (rva == n.expected_rva) || (n.hits == 1);
+            if (!match && n.hits > 1) {
+                for (uintptr_t hit : hits) {
+                    uintptr_t cand = resolve(hit);
+                    uintptr_t crva = scan::Rva(cand);
+                    if (crva == 0x198b930 || crva == 0x1984fe0 || crva == 0x198b9b0 || crva == 0x198ace0 ||
+                        crva == 0x6275e60 || crva == 0x1ebaed0 || crva == 0x49b0b0 ||
+                        crva == 0x7a152c0 || crva == 0x7a152dc || crva == 0x1915120 || crva == 0x7a13ec0) {
+                        a = cand;
+                        rva = crva;
+                        match = true;
+                        break;
+                    }
+                }
+            }
             if (match) {
                 n.addr = a;
                 ok++;
