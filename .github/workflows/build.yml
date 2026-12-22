@@ -8,18 +8,28 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build AimedWebs
-        shell: pwsh
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Install minhook (static x64)
+        shell: cmd
         run: |
-          Set-Location "AimedWebs"
-          Write-Host "=== build.cmd ==="
-          Get-Content "build.cmd"
-          Write-Host "=== running ==="
-          cmd /v:on /c "echo on & call build.cmd"
+          C:\vcpkg\vcpkg.exe install minhook:x64-windows-static
+      - name: Build AimedWebs.dll
+        shell: cmd
+        run: |
+          set REPO=%CD%\
+          set ROOT=%CD%\AimedWebs\
+          set VCP=C:\vcpkg\installed\x64-windows-static
+          if not exist "%ROOT%build" mkdir "%ROOT%build"
+          cl /nologo /LD /O2 /MT /EHa /std:c++20 /W3 /Zi /DNDEBUG /DNOMINMAX /DWIN32_LEAN_AND_MEAN ^
+            /I"%VCP%\include" /I"%REPO%common" /I"%REPO%common\modmenu" /I"%REPO%common\game" /I"%ROOT%src" ^
+            /Fo"%ROOT%build\\" /Fd"%ROOT%build\\" ^
+            "%ROOT%src\*.cpp" "%REPO%common\*.cpp" "%REPO%common\game\natives.cpp" "%REPO%common\game\entity.cpp" "%REPO%common\game\rays.cpp" "%REPO%common\modmenu\modmenu.cpp" ^
+            /Fe"%ROOT%build\AimedWebs.dll" ^
+            /link /LIBPATH:"%VCP%\lib" minhook.x64.lib user32.lib shell32.lib /DEBUG /MAP /OPT:REF /OPT:ICF
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
           name: AimedWebs-build
-          path: |
-            **/*.script
-            **/*.dll
+          path: AimedWebs/build/AimedWebs.dll
