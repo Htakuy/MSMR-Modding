@@ -49,8 +49,9 @@ namespace {
         const uintptr_t hero = Hero();
         if (!hero) { g_tt.store(0); g_mover_manager.store(0); g_hero = 0; return false; }
         uintptr_t tt = 0, mover = 0;
-        entity::ForEachComponent(hero, [&](const std::string&, uintptr_t c) {
+        entity::ForEachComponent(hero, [&](const std::string& name, uintptr_t c) {
             const uintptr_t v = Vtable(c);
+            LOG("comp: %s vtable=0x%llx", name.c_str(), (unsigned long long)v);
             if (v == kTraversalTargetingVtable) tt = c;
             if (v == kMoverManagerVtable) mover = c;
         });
