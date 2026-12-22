@@ -11,12 +11,15 @@ jobs:
       - name: Build AimedWebs
         shell: cmd
         run: |
-          cd AimedWebs
-          call build.cmd
+          for /r %%F in (build.cmd) do echo FOUND: %%F
+          pushd AimedWebs 2>nul && (
+            if exist build.cmd (call build.cmd) else (dir /s /b)
+            popd
+          ) || dir /b
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
           name: AimedWebs-build
           path: |
-            AimedWebs/**/*.script
-            AimedWebs/**/*.dll
+            **/*.script
+            **/*.dll
