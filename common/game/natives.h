@@ -103,5 +103,5 @@ namespace natives {
     uintptr_t Get(Id id);
 
     // SDK's hardcoded HeroSystem for 4.630.0.0 (Tkachov/MSMR-Scripting).
-    constexpr uintptr_t kHeroSystemRva = 0x5D9DD00;
+        constexpr uintptr_t kHeroSystemRva = 0x5D6ECA0;
 }
