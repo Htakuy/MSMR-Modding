@@ -9,13 +9,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build AimedWebs
-        shell: cmd
+        shell: pwsh
         run: |
-          for /r %%F in (build.cmd) do echo FOUND: %%F
-          pushd AimedWebs 2>nul && (
-            if exist build.cmd (call build.cmd) else (dir /s /b)
-            popd
-          ) || dir /b
+          $dir = Get-ChildItem -Directory -Recurse -Filter "*Aimed*" | Select-Object -First 1
+          if (-not $dir) {
+            Write-Host "Top-level folders:"
+            Get-ChildItem -Directory | Select-Object -ExpandProperty Name
+            exit 1
+          }
+          Write-Host "Found folder: $($dir.FullName)"
+          Get-ChildItem $dir.FullName
+          Set-Location $dir.FullName
+          if (Test-Path "build.cmd") {
+            cmd /c build.cmd
+          } else {
+            Get-ChildItem -Recurse -File | Select-Object -ExpandProperty FullName
+            exit 1
+          }
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
