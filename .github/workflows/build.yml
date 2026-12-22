@@ -11,21 +11,11 @@ jobs:
       - name: Build AimedWebs
         shell: pwsh
         run: |
-          $dir = Get-ChildItem -Directory -Recurse -Filter "*Aimed*" | Select-Object -First 1
-          if (-not $dir) {
-            Write-Host "Top-level folders:"
-            Get-ChildItem -Directory | Select-Object -ExpandProperty Name
-            exit 1
-          }
-          Write-Host "Found folder: $($dir.FullName)"
-          Get-ChildItem $dir.FullName
-          Set-Location $dir.FullName
-          if (Test-Path "build.cmd") {
-            cmd /c build.cmd
-          } else {
-            Get-ChildItem -Recurse -File | Select-Object -ExpandProperty FullName
-            exit 1
-          }
+          Set-Location "AimedWebs"
+          Write-Host "=== build.cmd ==="
+          Get-Content "build.cmd"
+          Write-Host "=== running ==="
+          cmd /v:on /c "echo on & call build.cmd"
       - name: Upload build output
         uses: actions/upload-artifact@v4
         with:
