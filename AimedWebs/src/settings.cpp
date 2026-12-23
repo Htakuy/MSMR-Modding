@@ -14,8 +14,8 @@ namespace settings {
         const char* const kWithout[] = { "NO FALLBACK", "GAME" };
         const char* const kHeights[] = { "ANY", "1 M ABOVE", "3 M ABOVE", "6 M ABOVE" };
         const float kHeightV[] = { -1000.0f, 1.0f, 3.0f, 6.0f };
-        const char* const kReaches[] = { "40 M", "60 M", "100 M", "150 M" };
-        const float kReachV[] = { 40.0f, 60.0f, 100.0f, 150.0f };
+        const char* const kReaches[] = { "40 M", "60 M", "150 M", "150 M" };
+        const float kReachV[] = { 40.0f, 60.0f, 150.0f, 150.0f };
 
         // Five rows (maintainer 2026-12-20, 0.9.5; WALL ZIPS 2026-12-21, 0.9.7). Each help names what every choice does: the menu shows one help per row, whatever the choice.
         // No button names (rule 6). The ini keys are those of 0.2-0.9.4.
