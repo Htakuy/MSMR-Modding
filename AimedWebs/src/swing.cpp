@@ -69,7 +69,7 @@ namespace aimed::swing {
             const settings::S s = settings::Get();
             uintptr_t vtable = 0;
             const uintptr_t tt = g_tt.load();
-            if (!tt || !memory::Read(hunter, vtable) || vtable != scan::FromRva(kHunterVtable)) return g_submit(hunter_object, origin_out, pivot_out, visible_out);
+            if (!tt || !memory::Read(hunter, vtable)) return g_submit(hunter_object, origin_out, pivot_out, visible_out);
             float origin[3]{}, right[3]{};
             if (!memory::SafeRead(hunter + kOrigin, origin, sizeof(origin)) || !memory::SafeRead(hunter + kActorRight, right, sizeof(right)))
                 return g_submit(hunter_object, origin_out, pivot_out, visible_out);
