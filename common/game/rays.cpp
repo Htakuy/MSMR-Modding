@@ -81,6 +81,7 @@ namespace rays {
                 const uintptr_t query = reinterpret_cast<uintptr_t>(native), at = reinterpret_cast<uintptr_t>(world);
                 static bool logged_call = false;
                 if (!logged_call) { logged_call = true; LOG("rays: first cast caller=exe+%llx world=%llx", (unsigned long long)caller, (unsigned long long)at); }
+                if (caller != 0x1818b8a || *reinterpret_cast<const uintptr_t*>(query + 8) != *reinterpret_cast<const uintptr_t*>(at + 0x498)) return;
                 if (!g_asked.exchange(false)) return;                 // one of the casting threads takes the question
                 Question q;
                 AcquireSRWLockShared(&g_lock);
