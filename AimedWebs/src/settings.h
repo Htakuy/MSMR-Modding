@@ -22,7 +22,7 @@ namespace settings {
 
     struct S {
         bool marker = true, perches = true, zip = true, webs = true, native_without_marker = false;
-        float reach = 100.0f;          // web points farther than the wall test (metres); 40 = the wall test only
+        float reach = 150.0f;          // web points farther than the wall test (metres); 40 = the wall test only
         float min_height = -1000.0f;   // a web point must be this far above Spider-Man (metres); ANY by default (maintainer 2026-12-19)
     };
     S Get();                           // thread safe copy
