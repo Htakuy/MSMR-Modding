@@ -80,11 +80,7 @@ namespace aimed::swing {
             // AIM MARKER off: webs are the game's whatever the other rows say (0.9.2; it gave no web at all with WITH NO MARKER = NO WEB)
             if (!s.webs || !s.marker || !g_airborne.load()) return g_submit(hunter_object, origin_out, pivot_out, visible_out);
 
-            uint8_t pending = 0;
-            if (memory::Read(hunter + kPending, pending) && pending) {
-                __try { reinterpret_cast<AggregateFn>(scan::FromRva(kAggregateRva))(hunter_object); } __except (EXCEPTION_EXECUTE_HANDLER) {}
-                memory::Write(hunter + kPending, uint8_t(0));
-            }
+            memory::Write(hunter + kPending, uint8_t(0));
             uint32_t count = 0;
             float point[3]{}, rx = 0, rz = 0;
             if (!memory::Read(hunter + kCount, count) || count > kMaxCandidates || !SemanticRight(right, rx, rz)) return g_submit(hunter_object, origin_out, pivot_out, visible_out);
