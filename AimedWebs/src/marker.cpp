@@ -257,7 +257,7 @@ namespace aimed {
             if (!g_marker.load() || !settings::Get().zip) return false;
             if (!skip_press) {
                 bool pressed = false;
-                __try { pressed = reinterpret_cast<PressFn>(scan::FromRva(kZipPressRva))(manager); } __except (EXCEPTION_EXECUTE_HANDLER) { pressed = false; }
+                __try { pressed = reinterpret_cast<PressFn>(FindCodeNear(kZipPressRva, kZipPressPrologue, sizeof(kZipPressPrologue)))(manager); } __except (EXCEPTION_EXECUTE_HANDLER) { pressed = false; }
                 if (!pressed) return false;
             }
             if (!g_marker_zip.load() && !AimWallTarget(tt)) { LOG("zip: no marker point to put into the wall target"); return false; }
@@ -303,9 +303,17 @@ namespace aimed {
             }
             return ok;
         }
-
+        uintptr_t FindCodeNear(uintptr_t rva, const unsigned char* prologue, size_t n) {
+            const uintptr_t base = scan::FromRva(rva);
+            std::vector<unsigned char> buf(n);
+            for (intptr_t d = 0; d <= 0x2000; ++d) {
+                if (memory::SafeRead(base + d, buf.data(), n) && std::memcmp(buf.data(), prologue, n) == 0) return base + d;
+                if (d > 0 && memory::SafeRead(base - d, buf.data(), n) && std::memcmp(buf.data(), prologue, n) == 0) return base - d;
+            }
+            return base;
+        }
         bool HookAt(uintptr_t rva, const unsigned char* prologue, size_t n, void* detour, void** original, const char* what) {
-            const uintptr_t at = scan::FromRva(rva);
+            const uintptr_t at = FindCodeNear(rva, prologue, n);
             std::vector<unsigned char> actual(n);
             if (!memory::SafeRead(at, actual.data(), n) || std::memcmp(actual.data(), prologue, n) != 0) {
                 LOG("hook: %s (exe+%llx) is not the expected code (another hook or another build)", what, (unsigned long long)rva);
@@ -356,11 +364,13 @@ namespace aimed {
     namespace marker {
         bool Install() {
             // the transition first: a marker with no safe zip behind it is what probe 0.0.2 did; its press check must be the expected code too
+            static uintptr_t zip_press_at = FindCodeNear(kZipPressRva, kZipPressPrologue, sizeof(kZipPressPrologue));
             unsigned char press[sizeof(kZipPressPrologue)]{};
-            if (!memory::SafeRead(scan::FromRva(kZipPressRva), press, sizeof(press)) || std::memcmp(press, kZipPressPrologue, sizeof(press)) != 0) {
+            if (!memory::SafeRead(zip_press_at, press, sizeof(press)) || std::memcmp(press, kZipPressPrologue, sizeof(press)) != 0) {
                 LOG("hook: the zip press check (exe+%llx) is not the expected code; marker and zip off", (unsigned long long)kZipPressRva);
                 return false;
             }
+            LOG("hook: zip press found at exe+%llx", (unsigned long long)(zip_press_at - scan::Game().base));
             if (!HookAt(kZipGroundTransitionRva, kZipGroundPrologue, sizeof(kZipGroundPrologue), reinterpret_cast<void*>(&ZipGroundDetour),
                         reinterpret_cast<void**>(&g_zip_ground), "zip-to-ground transition")) return false;
             if (!HookAt(kGatherRva, kGatherPrologue, sizeof(kGatherPrologue), reinterpret_cast<void*>(&GatherDetour),
