@@ -1,6 +1,4 @@
 // Aimed Webs 1.0.0. Parts in aimed.h; runs on its own or beside Definitive Swinging.
-// History: probes 0.0.1-0.0.3 (2026-12-19) found and verified the wall marker and the zip to it (internals 8.1c).
-// Commands: lines in Documents\Marvel's Spider-Man Remastered\AimedWebs\command.txt (find | mark <text> | state). Log: scripts\AimedWebs.log.
 #include "aimed.h"
 #include "menu.h"
 #include "settings.h"
@@ -30,8 +28,8 @@ namespace aimed {
 namespace {
     using namespace aimed;
 
-    constexpr uintptr_t kTraversalTargetingVtable = 0x38b4fb8;   // Hero::HeroTraversalTargeting
-    constexpr uintptr_t kMoverManagerVtable = 0x38b2c98;         // Hero::HeroMoverManager (Web Swing Controls v0.4.4, MoverBinding.cpp)
+    constexpr uintptr_t kTraversalTargetingVtable = 0x388c198;   // Epic Games 4.630.0.0 Hero::HeroTraversalTargeting
+    constexpr uintptr_t kMoverManagerVtable = 0x3889e78;         // Epic Games 4.630.0.0 Hero::HeroMoverManager
 
     uintptr_t g_hero = 0;
     std::string g_folder;
@@ -44,14 +42,12 @@ namespace {
 
     uintptr_t Vtable(uintptr_t object) { uintptr_t v = 0; memory::Read(object, v); return v ? v - scan::Game().base : 0; }
 
-    // Components by vtable. A respawn or a load rebuilds the hero, so this runs again whenever a cached one stops matching.
     bool Find() {
         const uintptr_t hero = Hero();
         if (!hero) { g_tt.store(0); g_mover_manager.store(0); g_hero = 0; return false; }
         uintptr_t tt = 0, mover = 0;
-        entity::ForEachComponent(hero, [&](const std::string& name, uintptr_t c) {
+        entity::ForEachComponent(hero, [&](const std::string&, uintptr_t c) {
             const uintptr_t v = Vtable(c);
-            LOG("comp: %s vtable=0x%llx", name.c_str(), (unsigned long long)v);
             if (v == kTraversalTargetingVtable) tt = c;
             if (v == kMoverManagerVtable) mover = c;
         });
@@ -110,8 +106,6 @@ namespace {
         const std::string commands = g_folder + "\\command.txt";
         DeleteFileA(commands.c_str());
 
-        // Hooked once Spider-Man has been in the world a few seconds: other scripts (Definitive Swinging among them) hook at start-up, and the
-        // swing hook must sit on top of theirs (rule 12: two never go in at once).
         while (!Find()) Sleep(1000);
         Sleep(4000);
         if (!marker::Install()) { LOG("marker and zip NOT available; disabled"); return; }
