@@ -528,10 +528,9 @@ namespace {
     uintptr_t FindHookTarget(uintptr_t hint_rva, const unsigned char* bytes, size_t count) {
         const uintptr_t base = g_base + hint_rva;
         __try {
-            if (std::memcmp(reinterpret_cast<const void*>(base), bytes, count) == 0) return base;
-            for (intptr_t d = -0x2000; d <= 0x2000; ++d) {
-                const uintptr_t p = base + d;
-                if (std::memcmp(reinterpret_cast<const void*>(p), bytes, count) == 0) return p;
+            for (intptr_t d = 0; d <= 0x2000; ++d) {
+                if (std::memcmp(reinterpret_cast<const void*>(base + d), bytes, count) == 0) return base + d;
+                if (d > 0 && std::memcmp(reinterpret_cast<const void*>(base - d), bytes, count) == 0) return base - d;
             }
         } __except (EXCEPTION_EXECUTE_HANDLER) {}
         return base;
