@@ -13,7 +13,7 @@ namespace settings {
         const char* const kOffOn[] = { "OFF", "ON" };
         const char* const kWithout[] = { "NO FALLBACK", "GAME" };
         const char* const kHeights[] = { "ANY", "1 M ABOVE", "3 M ABOVE", "6 M ABOVE" };
-        const float kHeightV[] = { -1000.0f, 1.0f, 3.0f, 6.0f };
+        const float kHeightV[] = { 3.0f, 3.0f, 3.0f, 6.0f };
         const char* const kReaches[] = { "40 M", "60 M", "150 M", "150 M" };
         const float kReachV[] = { 40.0f, 60.0f, 150.0f, 150.0f };
 
