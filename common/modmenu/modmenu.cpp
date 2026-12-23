@@ -28,13 +28,13 @@ namespace {
     // ---- game addresses (Spider-Man.exe 4.0630.0.0) ----
     // ---- game addresses (Epic Games Spider-Man.exe 4.630.0.0) ----
     constexpr uintptr_t kSystem = 0x5d67d70;          // settings system; +0x20 config: tabs +0x168 (0x40 each), count +0x170
-    constexpr uintptr_t kOpenOptions = 0x7e1cc0;      // builds every tab, calls Flash OpenOptions(tabs, flag); also how SETTINGS opens
-    constexpr uintptr_t kMovie = 0x1d2d720;           // the UI movie Flash objects are made in
-    constexpr uintptr_t kOpenOptionsName = 0x38766a0; // the "OpenOptions" literal kOpenOptions passes to the UI call wrapper
-    constexpr uintptr_t kSelectHash = 0x6d5fce4;      // callback hashes (set at start-up from their names)
+    constexpr uintptr_t kOpenOptions = 0x7e1bc0;      // +0x41d0
+    constexpr uintptr_t kMovie = 0x1d2d720;           // +0x4090
+    constexpr uintptr_t kOpenOptionsName = 0x38766a0; // -0x28e20
+    constexpr uintptr_t kSelectHash = 0x6d5fce4;      // -0x2f060
     constexpr uintptr_t kCloseOptionsHash = 0x6d5fd1c;
     constexpr uintptr_t kResetAllHash = 0x6d5fd28;
-    constexpr uintptr_t kPageItemReturn = 0x7e1b7e;   // where the first page's item loop gets back from AddItem
+    constexpr uintptr_t kPageItemReturn = 0x7e1a7e;   // +0x41d0   // where the first page's item loop gets back from AddItem
     constexpr uintptr_t kSettingType = 0x3a548c8, kHeadingType = 0x3a54a18;
     constexpr uint32_t kSettingsItem = 5;             // the first page's SETTINGS (its Select case calls kOpenOptions)
     constexpr uint32_t kModsItem = 0x3ff;             // our MODS item (the game's Select switch ignores numbers above 0x1d)
@@ -525,7 +525,17 @@ namespace {
         { 0x80ba10, (void*)&BuildTabHook, (void**)&g_build_tab, { 0x48, 0x89, 0x5c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18 }, 10 },
         { 0x80e4f0, (void*)&AddItemHook, (void**)&g_add_item, { 0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x74, 0x24, 0x10 }, 10 },
     };
-
+    uintptr_t FindHookTarget(uintptr_t hint_rva, const unsigned char* bytes, size_t count) {
+        const uintptr_t base = g_base + hint_rva;
+        __try {
+            if (std::memcmp(reinterpret_cast<const void*>(base), bytes, count) == 0) return base;
+            for (intptr_t d = -0x2000; d <= 0x2000; ++d) {
+                const uintptr_t p = base + d;
+                if (std::memcmp(reinterpret_cast<const void*>(p), bytes, count) == 0) return p;
+            }
+        } __except (EXCEPTION_EXECUTE_HANDLER) {}
+        return base;
+    }
     // 1: the game's bytes; 2: a jmp another script's hook put there (we chain on top); 0: something else.
     int CheckTarget(uintptr_t at, const unsigned char* bytes, size_t count) {
         __try {
@@ -602,10 +612,12 @@ namespace {
         AddVectoredExceptionHandler(1, &CrashNote);
         WaitForOlderScripts();
         int chained = 0;
+                uintptr_t resolved[std::size(kHooks)]{};
         for (size_t i = 0; i < std::size(kHooks); ++i) {
-            const int how = CheckTarget(g_base + kHooks[i].rva, kHooks[i].bytes, kHooks[i].count);
+            resolved[i] = FindHookTarget(kHooks[i].rva, kHooks[i].bytes, kHooks[i].count);
+            const int how = CheckTarget(resolved[i], kHooks[i].bytes, kHooks[i].count);
             if (!how) {
-                Log("modmenu: code at exe+%llx is not this game's (hook %zu); MODS off", (unsigned long long)kHooks[i].rva, i);
+                Log("modmenu: code at exe+%llx is not this game's (hook %zu); MODS off", (unsigned long long)(resolved[i] - g_base), i);
                 return 9301 + (uint32_t)i;
             }
             chained += how == 2;
@@ -616,8 +628,8 @@ namespace {
         auto st = MH_Initialize();
         if (st != MH_OK && st != MH_ERROR_ALREADY_INITIALIZED) return 9400 + st;
         for (size_t i = 0; i < std::size(kHooks); ++i)
-            if ((st = MH_CreateHook((void*)(g_base + kHooks[i].rva), kHooks[i].detour, kHooks[i].original)) != MH_OK) {
-                while (i--) MH_RemoveHook((void*)(g_base + kHooks[i].rva));
+            if ((st = MH_CreateHook((void*)resolved[i], kHooks[i].detour, kHooks[i].original)) != MH_OK) {
+                while (i--) MH_RemoveHook((void*)resolved[i]);
                 Log("modmenu: MH_CreateHook failed (%d)", st);
                 return 9420 + st;
             }
