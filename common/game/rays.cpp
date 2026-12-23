@@ -112,14 +112,23 @@ namespace rays {
     bool Install() {
         const unsigned char bytes[] = { 0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18 };
         unsigned char actual[sizeof(bytes)]{};
-        uintptr_t address = scan::FromRva(0x2e6b0a0);
-        for (uintptr_t rva : { uintptr_t(0x2e6b0a0), uintptr_t(0x2e6b1c0), uintptr_t(0x2e6b2e0), uintptr_t(0x2e6b090), uintptr_t(0x2e6b1b0), uintptr_t(0x2e6b2d0) }) {
-            const uintptr_t cand = scan::FromRva(rva);
-            if (memory::SafeRead(cand, actual, sizeof(actual)) && std::memcmp(actual, bytes, sizeof(bytes)) == 0) {
-                address = cand;
-                LOG("rays: hooked candidate exe+%llx", (unsigned long long)rva);
-                break;
+        uintptr_t address = 0;
+        const uintptr_t site = scan::FromRva(0x18173d1);
+        for (intptr_t d = 0; d <= 0x2000; ++d) {
+            for (intptr_t s : { d, -d }) {
+                const uintptr_t p = site + s;
+                unsigned char op = 0;
+                int32_t rel = 0;
+                if (memory::Read(p - 5, op) && op == 0xe8 && memory::Read(p - 4, rel)) {
+                    const uintptr_t target = p + int64_t(rel);
+                    if (memory::SafeRead(target, actual, sizeof(actual)) && std::memcmp(actual, bytes, sizeof(bytes)) == 0) {
+                        address = target;
+                        LOG("rays: resolved via call at exe+%llx -> exe+%llx", (unsigned long long)scan::Rva(p), (unsigned long long)scan::Rva(target));
+                        break;
+                    }
+                }
             }
+            if (address) break;
         }
         if (!memory::SafeRead(address, actual, sizeof(actual)) || (std::memcmp(actual, bytes, sizeof(bytes)) != 0 && actual[0] != 0xe9)) {
             LOG("rays: unexpected code at exe+%llx; no rays", (unsigned long long)kCastRva);
