@@ -70,6 +70,10 @@ namespace aimed::swing {
             uintptr_t vtable = 0;
             const uintptr_t tt = g_tt.load();
             if (!tt || !memory::Read(hunter, vtable)) return g_submit(hunter_object, origin_out, pivot_out, visible_out);
+            const uintptr_t vrva = vtable - scan::Game().base;
+            static uintptr_t logged_vrva = 0;
+            if (vrva != logged_vrva) { logged_vrva = vrva; LOG("swing: hunter vtable=0x%llx", (unsigned long long)vrva); }
+            if (vrva < 0x3883000 || vrva > 0x3883800) return g_submit(hunter_object, origin_out, pivot_out, visible_out);
             float origin[3]{}, right[3]{};
             if (!memory::SafeRead(hunter + kOrigin, origin, sizeof(origin)) || !memory::SafeRead(hunter + kActorRight, right, sizeof(right)))
                 return g_submit(hunter_object, origin_out, pivot_out, visible_out);
@@ -83,7 +87,7 @@ namespace aimed::swing {
             }
             uint32_t count = 0;
             float point[3]{}, rx = 0, rz = 0;
-            if (!memory::Read(hunter + kCount, count) || !SemanticRight(right, rx, rz)) return g_submit(hunter_object, origin_out, pivot_out, visible_out);
+            if (!memory::Read(hunter + kCount, count) || count > kMaxCandidates || !SemanticRight(right, rx, rz)) return g_submit(hunter_object, origin_out, pivot_out, visible_out);
             TakeTemplate(hunter, count);
             if (!(WebTarget(point) && point[1] >= origin[1] + s.min_height)) {
                 if (!s.native_without_marker) return NoWeb(hunter, hunter_object, origin_out, pivot_out, visible_out, "no marker point (or too low)");
