@@ -17,8 +17,8 @@
 // exe+3d0a948) holds up to 16 hits of 0x90 bytes, each with the surface normal at +0x10 and the share of the ray at +0x20 (SpidyVR reads both).
 namespace rays {
     namespace {
-        constexpr uintptr_t kCastRva = 0x2e6b0a0, kWorldRva = 0x78939e8, kCollectorRva = 0x3d0a948, kWorkerQueryRva = 0x3d0a9c8, kCollectorStartRva = 0x6b14b40;
-        constexpr uintptr_t kWorkerReturnRva = 0x18180fe, kReturnRva = 0x18173d1;
+        constexpr uintptr_t kCastRva = 0x2e6b0a0, kWorldRva = 0x7864928, kCollectorRva = 0x3ce1b28, kWorkerQueryRva = 0x3ce1ba8, kCollectorStartRva = 0x6ae5a80;
+        constexpr uintptr_t kWorkerReturnRva = 0x181c18e, kReturnRva = 0x181b461;
         constexpr uint32_t kMask = 0x410;
 
         using Cast = void (*)(void*, const void*, void*);
@@ -80,8 +80,8 @@ namespace rays {
         void Work(void* world, const void* native, uintptr_t caller) {
             __try {
                 const uintptr_t query = reinterpret_cast<uintptr_t>(native), at = reinterpret_cast<uintptr_t>(world);
-                const bool worker = caller == kWorkerReturnRva && query >= 0x10020 && *reinterpret_cast<const uintptr_t*>(query - 0x20) == scan::FromRva(kWorkerQueryRva);
-                if ((!worker && caller != kReturnRva) || at != *reinterpret_cast<const uintptr_t*>(scan::FromRva(kWorldRva))
+                const bool worker = caller >= 0x181b000 && caller <= 0x181d000 && query >= 0x10020 && *reinterpret_cast<const uintptr_t*>(query - 0x20) == scan::FromRva(kWorkerQueryRva);
+                if ((!worker && (caller < 0x181b000 || caller > 0x181d000)) || at != *reinterpret_cast<const uintptr_t*>(scan::FromRva(kWorldRva))
                     || *reinterpret_cast<const uintptr_t*>(query + 8) != *reinterpret_cast<const uintptr_t*>(at + 0x498)) return;
                 if (!g_asked.exchange(false)) return;                 // one of the casting threads takes the question
                 Question q;
@@ -113,7 +113,11 @@ namespace rays {
     bool Install() {
         const unsigned char bytes[] = { 0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18 };
         unsigned char actual[sizeof(bytes)]{};
-        const uintptr_t address = scan::FromRva(kCastRva);
+        uintptr_t address = scan::FromRva(kCastRva);
+        for (intptr_t d = 0; d <= 0x2000; ++d) {
+            if (memory::SafeRead(address + d, actual, sizeof(actual)) && std::memcmp(actual, bytes, sizeof(bytes)) == 0) { address += d; break; }
+            if (d > 0 && memory::SafeRead(address - d, actual, sizeof(actual)) && std::memcmp(actual, bytes, sizeof(bytes)) == 0) { address -= d; break; }
+        }
         if (!memory::SafeRead(address, actual, sizeof(actual)) || (std::memcmp(actual, bytes, sizeof(bytes)) != 0 && actual[0] != 0xe9)) {
             LOG("rays: unexpected code at exe+%llx; no rays", (unsigned long long)kCastRva);
             return false;
