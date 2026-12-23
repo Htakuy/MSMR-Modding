@@ -46,7 +46,7 @@ namespace aimed {
 
         constexpr uintptr_t kZipGroundTransitionRva = 0x983470;
         constexpr unsigned char kZipGroundPrologue[] = { 0x48, 0x89, 0x5c, 0x24, 0x10, 0x55, 0x56, 0x41, 0x56, 0x48, 0x81, 0xec, 0x00, 0x01, 0x00, 0x00 };
-        constexpr uintptr_t kZipWallTransitionRva = 0x982b70;
+        constexpr uintptr_t kZipWallTransitionRva = 0x982a50;
         constexpr uintptr_t kZipPressRva = 0x994010;            // the zip-to-point press check, called by slot 94 at exe+97f27f
         constexpr unsigned char kZipPressPrologue[] = { 0x48, 0x8b, 0xc4, 0x53, 0x55, 0x41, 0x57, 0x48, 0x81, 0xec, 0x80, 0x00, 0x00, 0x00 };
         constexpr uintptr_t kContextGlobalRva = 0x7a50b38;
