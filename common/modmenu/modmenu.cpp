@@ -525,12 +525,16 @@ namespace {
         { 0x80ba10, (void*)&BuildTabHook, (void**)&g_build_tab, { 0x48, 0x89, 0x5c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18 }, 10 },
         { 0x80e4f0, (void*)&AddItemHook, (void**)&g_add_item, { 0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x74, 0x24, 0x10 }, 10 },
     };
-    uintptr_t FindHookTarget(uintptr_t hint_rva, const unsigned char* bytes, size_t count) {
+    uintptr_t FindHookTarget(uintptr_t hint_rva, const unsigned char* bytes, size_t count, const uintptr_t* prev, size_t prev_count) {
         const uintptr_t base = g_base + hint_rva;
+        auto taken = [&](uintptr_t p) {
+            for (size_t k = 0; k < prev_count; ++k) if (prev[k] == p) return true;
+            return false;
+        };
         __try {
             for (intptr_t d = 0; d <= 0x2000; ++d) {
-                if (std::memcmp(reinterpret_cast<const void*>(base + d), bytes, count) == 0) return base + d;
-                if (d > 0 && std::memcmp(reinterpret_cast<const void*>(base - d), bytes, count) == 0) return base - d;
+                if (!taken(base + d) && std::memcmp(reinterpret_cast<const void*>(base + d), bytes, count) == 0) return base + d;
+                if (d > 0 && !taken(base - d) && std::memcmp(reinterpret_cast<const void*>(base - d), bytes, count) == 0) return base - d;
             }
         } __except (EXCEPTION_EXECUTE_HANDLER) {}
         return base;
@@ -613,7 +617,7 @@ namespace {
         int chained = 0;
                 uintptr_t resolved[std::size(kHooks)]{};
         for (size_t i = 0; i < std::size(kHooks); ++i) {
-            resolved[i] = FindHookTarget(kHooks[i].rva, kHooks[i].bytes, kHooks[i].count);
+            resolved[i] = FindHookTarget(kHooks[i].rva, kHooks[i].bytes, kHooks[i].count, resolved, i);
             const int how = CheckTarget(resolved[i], kHooks[i].bytes, kHooks[i].count);
             if (!how) {
                 Log("modmenu: code at exe+%llx is not this game's (hook %zu); MODS off", (unsigned long long)(resolved[i] - g_base), i);
