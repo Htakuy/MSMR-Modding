@@ -80,9 +80,8 @@ namespace rays {
         void Work(void* world, const void* native, uintptr_t caller) {
             __try {
                 const uintptr_t query = reinterpret_cast<uintptr_t>(native), at = reinterpret_cast<uintptr_t>(world);
-                const bool worker = caller >= 0x181b000 && caller <= 0x181d000 && query >= 0x10020 && *reinterpret_cast<const uintptr_t*>(query - 0x20) == scan::FromRva(kWorkerQueryRva);
-                if ((!worker && (caller < 0x181b000 || caller > 0x181d000)) || at != *reinterpret_cast<const uintptr_t*>(scan::FromRva(kWorldRva))
-                    || *reinterpret_cast<const uintptr_t*>(query + 8) != *reinterpret_cast<const uintptr_t*>(at + 0x498)) return;
+                static bool logged_call = false;
+                if (!logged_call) { logged_call = true; LOG("rays: first cast caller=exe+%llx world=%llx", (unsigned long long)caller, (unsigned long long)at); }
                 if (!g_asked.exchange(false)) return;                 // one of the casting threads takes the question
                 Question q;
                 AcquireSRWLockShared(&g_lock);
@@ -113,10 +112,14 @@ namespace rays {
     bool Install() {
         const unsigned char bytes[] = { 0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18 };
         unsigned char actual[sizeof(bytes)]{};
-        uintptr_t address = scan::FromRva(kCastRva);
-        for (intptr_t d = 0; d <= 0x2000; ++d) {
-            if (memory::SafeRead(address + d, actual, sizeof(actual)) && std::memcmp(actual, bytes, sizeof(bytes)) == 0) { address += d; break; }
-            if (d > 0 && memory::SafeRead(address - d, actual, sizeof(actual)) && std::memcmp(actual, bytes, sizeof(bytes)) == 0) { address -= d; break; }
+        uintptr_t address = scan::FromRva(0x2e6b0a0);
+        for (uintptr_t rva : { uintptr_t(0x2e6b0a0), uintptr_t(0x2e6b1c0), uintptr_t(0x2e6b2e0), uintptr_t(0x2e6b090), uintptr_t(0x2e6b1b0), uintptr_t(0x2e6b2d0) }) {
+            const uintptr_t cand = scan::FromRva(rva);
+            if (memory::SafeRead(cand, actual, sizeof(actual)) && std::memcmp(actual, bytes, sizeof(bytes)) == 0) {
+                address = cand;
+                LOG("rays: hooked candidate exe+%llx", (unsigned long long)rva);
+                break;
+            }
         }
         if (!memory::SafeRead(address, actual, sizeof(actual)) || (std::memcmp(actual, bytes, sizeof(bytes)) != 0 && actual[0] != 0xe9)) {
             LOG("rays: unexpected code at exe+%llx; no rays", (unsigned long long)kCastRva);
