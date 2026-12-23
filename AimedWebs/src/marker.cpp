@@ -54,7 +54,7 @@ namespace aimed {
 
         // The mover: HeroMoverManager +0xdb4 is its handle in the weak-reference table (exe+7a44320, count exe+7a44340; 16-byte entries
         // {object, generation}); mover vtable exe+4f70168, airborne byte +0x6ee. From saltyb's Web Swing Controls v0.4.4 (MoverBinding.cpp), GPL-3.0.
-        constexpr uintptr_t kMoverHandle = 0xdb4, kRefTableRva = 0x7a15260, kRefCountRva = 0x7a15280, kMoverVtable = 0x4f47348, kMoverAirborne = 0x6ee;
+        constexpr uintptr_t kMoverHandle = 0xdb4, kRefTableRva = 0x7a15260, kRefCountRva = 0x7a15280, kMoverVtable = 0x4f47358, kMoverAirborne = 0x6ee;
 
         using GatherFn = void(__fastcall*)(uintptr_t);
         using TransitionFn = bool(__fastcall*)(uintptr_t, uint32_t);
