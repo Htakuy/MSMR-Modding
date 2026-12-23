@@ -14,7 +14,7 @@ jobs:
       - name: Install minhook (static x64)
         shell: cmd
         run: |
-          C:\vcpkg\vcpkg.exe install minhook:x64-windows-static
+         C:\vcpkg\vcpkg.exe install --classic --vcpkg-root=C:\vcpkg --x-install-root=C:\vcpkg\installed minhook:x64-windows-static
       - name: Build AimedWebs.dll
         shell: cmd
         run: |
