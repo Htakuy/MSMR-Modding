@@ -126,7 +126,12 @@ namespace aimed::swing {
     }
 
     bool Install() {
-        const uintptr_t at = scan::FromRva(kSubmitRva);
+                uintptr_t at = scan::FromRva(kSubmitRva);
+        unsigned char probe[sizeof(kSubmitPrologue)]{};
+        for (intptr_t d = 0; d <= 0x2000; ++d) {
+            if (memory::SafeRead(at + d, probe, sizeof(probe)) && std::memcmp(probe, kSubmitPrologue, sizeof(probe)) == 0) { at = at + d; break; }
+            if (d > 0 && memory::SafeRead(at - d, probe, sizeof(probe)) && std::memcmp(probe, kSubmitPrologue, sizeof(probe)) == 0) { at = at - d; break; }
+        }
         unsigned char actual[sizeof(kSubmitPrologue)]{};
         if (!memory::SafeRead(at, actual, sizeof(actual))) return false;
         const bool original = std::memcmp(actual, kSubmitPrologue, sizeof(actual)) == 0;
