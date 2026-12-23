@@ -237,7 +237,15 @@ namespace aimed {
             g_marker_zip.store(zip);
             g_marker.store(true);
         }
-
+        uintptr_t FindCodeNear(uintptr_t rva, const unsigned char* prologue, size_t n) {
+            const uintptr_t base = scan::FromRva(rva);
+            std::vector<unsigned char> buf(n);
+            for (intptr_t d = 0; d <= 0x2000; ++d) {
+                if (memory::SafeRead(base + d, buf.data(), n) && std::memcmp(buf.data(), prologue, n) == 0) return base + d;
+                if (d > 0 && memory::SafeRead(base - d, buf.data(), n) && std::memcmp(buf.data(), prologue, n) == 0) return base - d;
+            }
+            return base;
+        }
         bool AimWallTarget(uintptr_t tt);
 
         bool __fastcall ZipGroundDetour(uintptr_t manager, uint32_t skip_press) {
