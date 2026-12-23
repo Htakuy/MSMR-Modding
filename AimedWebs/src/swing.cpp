@@ -25,7 +25,7 @@ namespace aimed::swing {
         using SubmitFn = bool(__fastcall*)(void*, void*, void*, void*);
         using AggregateFn = void(__fastcall*)(void*);
         SubmitFn g_submit = nullptr;
-        constexpr uintptr_t kSubmitRva = 0x871f60, kAggregateRva = 0x874f60, kHunterVtable = 0x38ac210;
+        constexpr uintptr_t kSubmitRva = 0x876230, kAggregateRva = 0x879230, kHunterVtable = 0x38833f0;
         constexpr unsigned char kSubmitPrologue[] = { 0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x57 };
         constexpr uintptr_t kActorRight = 0xe880, kOrigin = 0xe8b0, kSelectedRecord = 0xe9bc, kSelectedValid = 0xea18, kBank = 0xea1c, kCount = 0xf01c, kPending = 0xf020;
         constexpr uintptr_t kStride = 0x60, kPivot = 0x24, kAltHand = 0x3c, kScore = 0x58, kValid = 0x5c, kUsesAlt = 0x5d, kRejected = 0x5e;
