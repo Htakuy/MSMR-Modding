@@ -303,15 +303,6 @@ namespace aimed {
             }
             return ok;
         }
-        uintptr_t FindCodeNear(uintptr_t rva, const unsigned char* prologue, size_t n) {
-            const uintptr_t base = scan::FromRva(rva);
-            std::vector<unsigned char> buf(n);
-            for (intptr_t d = 0; d <= 0x2000; ++d) {
-                if (memory::SafeRead(base + d, buf.data(), n) && std::memcmp(buf.data(), prologue, n) == 0) return base + d;
-                if (d > 0 && memory::SafeRead(base - d, buf.data(), n) && std::memcmp(buf.data(), prologue, n) == 0) return base - d;
-            }
-            return base;
-        }
         bool HookAt(uintptr_t rva, const unsigned char* prologue, size_t n, void* detour, void** original, const char* what) {
             const uintptr_t at = FindCodeNear(rva, prologue, n);
             std::vector<unsigned char> actual(n);
