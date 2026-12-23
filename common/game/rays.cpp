@@ -44,7 +44,7 @@ namespace rays {
         float g_normal[3]{};                                   // the nearest hit's surface normal (under g_lock)
 
         // No C++ objects in these (SEH).
-        float One(void* world, const void* native, const float* from, const float* to, float* normal) {
+            float One(void* world, const void* native, const void* real_col, const float* from, const float* to, float* normal) {
             alignas(16) unsigned char query[0x70]{};
             std::memcpy(query, native, 0x30);
             uint32_t info = 0;
@@ -61,10 +61,9 @@ namespace rays {
             alignas(16) unsigned char collector[0x50]{};
             const uintptr_t table = scan::FromRva(kCollectorRva), buffer = reinterpret_cast<uintptr_t>(hits);
             const uint32_t room = 16;
-            std::memcpy(collector, &table, 8);
+            std::memcpy(collector, real_col, 0x20);
             std::memcpy(collector + 0x38, &buffer, 8);
             std::memcpy(collector + 0x40, &room, 4);
-            std::memcpy(collector + 0x10, reinterpret_cast<const void*>(scan::FromRva(kCollectorStartRva)), 16);
             g_cast(world, query, collector);
             uint32_t count = 0;
             std::memcpy(&count, collector + 0xc, 4);
@@ -77,7 +76,7 @@ namespace rays {
             return nearest;
         }
 
-        void Work(void* world, const void* native, uintptr_t caller) {
+         void Work(void* world, const void* native, const void* real_col, uintptr_t caller) {
             __try {
                 const uintptr_t query = reinterpret_cast<uintptr_t>(native), at = reinterpret_cast<uintptr_t>(world);
                 static bool logged_call = false;
@@ -90,7 +89,7 @@ namespace rays {
                 float nearest = 1, normal[3] = { 0, 0, 0 };
                 for (int i = 0; i < q.count && i < kMost; ++i) {
                     float n[3] = { 0, 0, 0 };
-                    const float share = One(world, native, q.from[i], q.to[i], n);
+                    const float share = One(world, native, real_col, q.from[i], q.to[i], n);
                     if (share < nearest) { nearest = share; std::memcpy(normal, n, 12); }
                 }
                 AcquireSRWLockExclusive(&g_lock);
@@ -105,7 +104,7 @@ namespace rays {
             g_calls.fetch_add(1, std::memory_order_relaxed);
             const uintptr_t caller = scan::Rva(reinterpret_cast<uintptr_t>(_ReturnAddress()));
             g_cast(world, query, collector);
-            if (g_asked) Work(world, query, caller);
+            if (g_asked) Work(world, query, collector, caller);
         }
     }
 
