@@ -17,7 +17,7 @@
 // exe+3d0a948) holds up to 16 hits of 0x90 bytes, each with the surface normal at +0x10 and the share of the ray at +0x20 (SpidyVR reads both).
 namespace rays {
     namespace {
-        constexpr uintptr_t kCastRva = 0x2e67010, kWorldRva = 0x78939e8, kCollectorRva = 0x3d0a948, kWorkerQueryRva = 0x3d0a9c8, kCollectorStartRva = 0x6b14b40;
+        constexpr uintptr_t kCastRva = 0x2e6b0a0, kWorldRva = 0x78939e8, kCollectorRva = 0x3d0a948, kWorkerQueryRva = 0x3d0a9c8, kCollectorStartRva = 0x6b14b40;
         constexpr uintptr_t kWorkerReturnRva = 0x18180fe, kReturnRva = 0x18173d1;
         constexpr uint32_t kMask = 0x410;
 
