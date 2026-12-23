@@ -110,6 +110,7 @@ namespace rays {
     }
 
     bool Install() {
+        return false;
         const unsigned char bytes[] = { 0x48, 0x89, 0x5c, 0x24, 0x08, 0x48, 0x89, 0x6c, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18 };
         unsigned char actual[sizeof(bytes)]{};
         uintptr_t address = 0;
